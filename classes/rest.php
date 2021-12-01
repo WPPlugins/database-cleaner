@@ -1,0 +1,362 @@
+<?php
+
+class Meow_DBCLNR_Rest
+{
+	private $core = null;
+	private $namespace = 'database-cleaner/v1';
+	private $customQueryItemPrefix = 'cq-';
+
+	public function __construct( $core, $admin ) {
+		if ( !current_user_can( 'administrator' ) ) {
+			return;
+		} 
+		$this->core = $core;
+		$this->admin = $admin;
+		add_action( 'rest_api_init', array( $this, 'rest_api_init' ) );
+	}
+
+	function rest_api_init() {
+		try {
+			// SETTINGS
+			register_rest_route( $this->namespace, '/update_option', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_update_option' )
+			) );
+			register_rest_route( $this->namespace, '/all_settings', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_all_settings' ),
+			) );
+			// Posts Tables
+			register_rest_route( $this->namespace, '/list_post_types', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_list_post_types' ),
+			) );
+			register_rest_route( $this->namespace, '/posts', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_posts' ),
+			) );
+			register_rest_route( $this->namespace, '/posts_medatada', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_posts_medatada' ),
+			) );
+			// Users Tables
+			register_rest_route( $this->namespace, '/users', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_users' ),
+			) );
+			// Comments Tables
+			register_rest_route( $this->namespace, '/comments', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_comments' ),
+			) );
+			// Options Tables
+			register_rest_route( $this->namespace, '/options', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_options' ),
+			) );
+
+			register_rest_route( $this->namespace, '/entry_count', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_entry_count' ),
+				'args' => array(
+					'item' => array( 'required' => true ),
+				)
+			) );
+			register_rest_route( $this->namespace, '/delete_entries', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_delete_entries' ),
+			) );
+			register_rest_route( $this->namespace, '/custom_query_count', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_custom_query_count' ),
+				'args' => array(
+					'item' => array( 'required' => true ),
+				)
+			) );
+			register_rest_route( $this->namespace, '/custom_query_delete', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_custom_query_delete' ),
+			) );
+		}
+		catch (Exception $e) {
+			var_dump($e);
+		}
+	}
+
+	function rest_all_settings() {
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->admin->get_all_options()
+		], 200 );
+	}
+
+	function rest_update_option( $request ) {
+		$params = $request->get_json_params();
+		try {
+			$name = $params['name'];
+			$options = $this->admin->list_options();
+			if ( !array_key_exists( $name, $options ) ) {
+				return new WP_REST_Response([ 'success' => false, 'message' => 'This option does not exist.' ], 200 );
+			}
+			$value = is_bool( $params['value'] ) ? ( $params['value'] ? '1' : '' ) : $params['value'];
+			if ( $name === 'dbclnr_custom_queries' ) {
+				foreach ( $value as &$custom_query ) {
+					if ( !isset( $custom_query['item'] ) ) {
+						$custom_query['item'] = uniqid( $this->customQueryItemPrefix );
+						$now = new DateTime();
+						$custom_query['created_at'] = $now->format( 'Y-m-d H:i:s' );
+					}
+				}
+				array_multisort( array_column( $value, 'created_at' ), SORT_DESC, $value );
+			}
+			$success = update_option( $name, $value );
+			if ( $success ) {
+				$res = $this->validate_updated_option( $name );
+				$result = $res['result'];
+				$message = $res['message'];
+				return new WP_REST_Response([ 'success' => $result, 'message' => $message ], 200 );
+			}
+			return new WP_REST_Response([ 'success' => false, 'message' => "Could not update option." ], 200 );
+		} 
+		catch (Exception $e) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
+	function validate_updated_option( $option_name ) {
+		$option_checkbox = get_option( 'dbclnr_option_checkbox', false );
+		$option_text = get_option( 'dbclnr_option_text', 'Default' );
+		if ( $option_checkbox === '' )
+			update_option( 'dbclnr_option_checkbox', false );
+		if ( $option_text === '' )
+			update_option( 'dbclnr_option_text', 'Default' );
+		return $this->createValidationResult();
+	}
+
+	function createValidationResult( $result = true, $message = null) {
+		$message = $message ? $message : __( 'OK', 'database-cleaner' );
+		return ['result' => $result, 'message' => $message];
+	}
+
+	function rest_list_post_types() {
+		$list_post_types = $this->core->get_post_types();
+		$list = array();
+		foreach ( $list_post_types as $post_type ) {
+			$list[] = [
+				'item' => 'list_post_types_' . $post_type, 'name' => $post_type
+			];
+		}
+		$data = $this->add_risk_data( $list );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data
+		], 200 );
+	}
+
+	function rest_posts() {
+		$data = $this->add_risk_data( Meow_DBCLNR_Items::$POSTS );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+		], 200 );
+	}
+
+	function rest_posts_medatada() {
+		$data = $this->add_risk_data( Meow_DBCLNR_Items::$POSTS_METADATA );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+		], 200 );
+	}
+
+	function rest_users() {
+		$data = $this->add_risk_data( Meow_DBCLNR_Items::$USERS );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+		], 200 );
+	}
+
+	function rest_comments() {
+		$data = $this->add_risk_data( Meow_DBCLNR_Items::$COMMENTS );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+		], 200 );
+	}
+
+	function rest_options() {
+		$data = $this->add_risk_data( Meow_DBCLNR_Items::$OPTIONS );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+		], 200 );
+	}
+
+	function rest_entry_count( $request ) {
+		$item = sanitize_text_field( $request->get_param('item') );
+		if ( !$item ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
+		}
+		if ( array_key_exists( $item, Meow_DBCLNR_Queries::$COUNT ) ) {
+			$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$COUNT[$item]}($age_threshold),
+			], 200 );
+		}
+		$post_type = null;
+		$post_status = null;
+		$param = $this->get_item_param($item);
+		if ( !$param ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'This item does not exists.' ], 400 );
+		}
+		${$param['var']} = $param['value'];
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->core->get_entry_count( $post_type, $post_status ),
+		], 200 );
+	}
+
+	function rest_delete_entries( $request ) {
+		$params = $request->get_json_params();
+		$item = isset( $params['item'] ) ? $params['item'] : null;
+		$is_auto_clean = isset( $params['is_auto_clean'] ) ? $params['is_auto_clean'] : false;
+		if ( !$item ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
+		}
+		if ( !$this->admin->valid_item_operation( $item, $is_auto_clean ) ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Cannot delete this entry due to its risk.'
+			], 400 );
+		}
+		if ( array_key_exists( $item, Meow_DBCLNR_Queries::$QUERIES ) ) {
+			$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+			Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$QUERIES[$item]}($age_threshold);
+			return new WP_REST_Response( [ 'success' => true ], 200 );
+		}
+		$post_type = null;
+		$post_status = null;
+		$param = $this->get_item_param($item);
+		if ( !$param ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'This item does not exists.' ], 400 );
+		}
+		${$param['var']} = $param['value'];
+		try {
+			$this->core->delete_entries( $post_type, $post_status );
+			return new WP_REST_Response( [ 'success' => true ], 200 );
+		}
+		catch (Exception $e) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
+	function rest_custom_query_count( $request ) {
+		$item = sanitize_text_field( $request->get_param('item') );
+		if ( !$item ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
+		}
+		$query = "";
+		$custom_queries = get_option( "dbclnr_custom_queries", [] );
+		foreach ( $custom_queries as $custom_query ) {
+			if ( $custom_query['item'] === $item ) {
+				$query = $custom_query['query_count'];
+				break;
+			}
+		}
+		if ( !$query ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Not found the query for count.' ], 400 );
+		}
+		try {
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => $this->core->do_custom_query( $query ),
+			], 200 );
+		} catch ( Exception $e ) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
+	function rest_custom_query_delete( $request ) {
+		$params = $request->get_json_params();
+		$item = isset( $params['item'] ) ? $params['item'] : null;
+		$is_auto_clean = isset( $params['is_auto_clean'] ) ? $params['is_auto_clean'] : false;
+		if ( !$item ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
+		}
+		$query = "";
+		$risk = "";
+		$custom_queries = get_option( "dbclnr_custom_queries", [] );
+		foreach ( $custom_queries as $custom_query ) {
+			if ( $custom_query['item'] === $item ) {
+				$query = $custom_query['query_delete'];
+				$risk = $custom_query['risk'];
+				break;
+			}
+		}
+		if ( !$this->admin->valid_custom_query_operation( $risk, $is_auto_clean ) ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Cannot call this custom query due to its risk.'
+			], 400 );
+		}
+		if ( !$query ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Not found the query for deleting.' ], 400 );
+		}
+		try {
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => $this->core->do_custom_query( $query ),
+			], 200 );
+		} catch ( Exception $e ) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
+	protected function get_item_param ( $item ) {
+		$param = null;
+		if ( strpos($item, 'list_post_types_') === 0 ) {
+			$param = [
+				'var' => 'post_type',
+				'value' => str_replace( [ 'list_post_types_' ], '', $item )
+			];
+		}
+		return $param;
+	}
+
+	protected function add_risk_data ( $list ) {
+		$options = $this->admin->get_all_options();
+		$data = array();
+		foreach ( $list as $item ) {
+			$data[] = array_merge( $item, [
+				'risk' => $options[ 'dbclnr_' . $item['item'] . '_risk' ]
+			] );
+		}
+		return $data;
+	}
+}
