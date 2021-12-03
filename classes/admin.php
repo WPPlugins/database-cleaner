@@ -104,6 +104,21 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $current_options;
 	}
 
+	function get_db_sizes() {
+		global $wpdb;
+		return $wpdb->get_results( $wpdb->prepare( "
+			SELECT
+				TABLE_NAME 'table',
+				ROUND(((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024), 2) 'size'
+			FROM
+				information_schema.TABLES
+			WHERE
+				table_schema = %s
+			",
+			DB_NAME
+		), ARRAY_A );
+	}
+
 	function get_risks_for_risk_threshold( $risk_threshold = '' ) {
 		$risks = [
 			'high' => [ 'high', 'medium', 'low' ],

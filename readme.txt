@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.8.2
 Requires PHP: 7.0
-Stable tag: 0.0.1
+Stable tag: 0.0.2
 
 Clean your WordPress database. This plugin is simple, handles risk levels, and aims to work even on oversized databases on which other plugins fail to operate. **This plugin is under heavy development, it's very new, and this is a first release in order to get feedback.**
 
@@ -22,7 +22,7 @@ This plugin tries its best to be safe, but... do not use this plugin if you don'
 There are many ways to use this plugin, but here is our recommendation:
 - Check each tab, and make adjust the risk for each item. Defaults are normally fine, but you might want to lower the risk for Post Types you don't need (logs, for instance).
 - Make sure the Risk Treshold is appropriate (**Low** is recommended).
-- Keep the **High Risk* option disabled**.
+- Keep the **High Risk option disabled**.
 - Click on **Clean Now** every once in a while!
 
 === BETA VERSION ===
@@ -42,5 +42,9 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 
 == Changelog ==
 
+= 0.0.2 =
+* Add: Table statistics.
+* Update: Improve UI (buttons, organization, etc).
+
 = 0.0.1 =
-* First release.
+* Info: First release.

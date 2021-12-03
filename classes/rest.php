@@ -28,6 +28,11 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_all_settings' ),
 			) );
+			register_rest_route( $this->namespace, '/db_sizes', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_db_sizes' ),
+			) );
 			// Posts Tables
 			register_rest_route( $this->namespace, '/list_post_types', array(
 				'methods' => 'GET',
@@ -98,7 +103,14 @@ class Meow_DBCLNR_Rest
 	function rest_all_settings() {
 		return new WP_REST_Response( [
 			'success' => true,
-			'data' => $this->admin->get_all_options()
+			'data' => $this->admin->get_all_options(),
+		], 200 );
+	}
+
+	function rest_db_sizes() {
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->admin->get_db_sizes(),
 		], 200 );
 	}
 
