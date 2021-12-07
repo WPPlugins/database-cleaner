@@ -106,17 +106,23 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function get_db_sizes() {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( "
-			SELECT
-				TABLE_NAME 'table',
-				ROUND(((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024), 2) 'size'
-			FROM
-				information_schema.TABLES
-			WHERE
-				table_schema = %s
+		$results = $wpdb->get_results( $wpdb->prepare( "
+			SELECT TABLE_NAME 'table', ROUND(((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024), 2) 'size'
+			FROM information_schema.TABLES
+			WHERE table_schema = %s
+			ORDER BY size DESC
 			",
 			DB_NAME
 		), ARRAY_A );
+
+		$total = 0;
+		foreach ( $results as $item ) {
+			$total += $item['size'];
+		}
+		foreach ( $results as &$item ) {
+			$item['percent'] = floor( ( $item['size'] * 100 / $total ) * 100 ) / 100;
+		}
+		return $results;
 	}
 
 	function get_risks_for_risk_threshold( $risk_threshold = '' ) {
