@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.8.2
 Requires PHP: 7.0
-Stable tag: 0.0.3
+Stable tag: 0.0.4
 
 Clean your WordPress database. This plugin is clean and fast, handles risk levels, and aims to work even on oversized databases on which other plugins fail to operate.
 
@@ -41,6 +41,9 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 1. No screenshot yet.
 
 == Changelog ==
+
+= 0.0.4 =
+* Fix: The default Risk Treshold was too high.
 
 = 0.0.3 =
 * Update: Small improvements, tables percentages, etc.

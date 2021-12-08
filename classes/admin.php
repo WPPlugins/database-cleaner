@@ -66,8 +66,8 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function list_options() {
 
 		$options = [
-			'dbclnr_risk_threshold' => 'high',
-			'dbclnr_aga_threshold' => '1 month',
+			'dbclnr_risk_threshold' => 'low',
+			'dbclnr_aga_threshold' => '7 days',
 			'dbclnr_high_risk' => false,
 			'dbclnr_custom_queries' => [],
 		];

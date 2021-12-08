@@ -10,12 +10,12 @@ class Meow_DBCLNR_Items {
 
   public static $POSTS_METADATA = [
     [ 'item' => 'posts_metadata_orphaned_post_meta', 'name' => 'Orphaned Post Meta', 'risk' => 'low' ],
-    [ 'item' => 'posts_metadata_duplicated_post_meta', 'name' => 'Duplicated Post Meta', 'risk' => 'low' ],
     [ 'item' => 'posts_metadata_oembed_caches_in_post_meta', 'name' => 'oEmbed Caches in Post Meta', 'risk' => 'low' ],
     [ 'item' => 'posts_metadata_orphaned_term_meta', 'name' => 'Orphaned Term Meta', 'risk' => 'low' ],
-    [ 'item' => 'posts_metadata_duplicated_term_meta', 'name' => 'Duplicated Term Meta', 'risk' => 'low' ],
     [ 'item' => 'posts_metadata_orphaned_term_relationship', 'name' => 'Orphaned Term Relationship', 'risk' => 'low' ],
     [ 'item' => 'posts_metadata_unused_terms', 'name' => 'Unused Terms', 'risk' => 'low' ],
+    [ 'item' => 'posts_metadata_duplicated_term_meta', 'name' => 'Duplicated Term Meta', 'risk' => 'medium' ],
+    [ 'item' => 'posts_metadata_duplicated_post_meta', 'name' => 'Duplicated Post Meta', 'risk' => 'medium' ],
   ];
 
   public static $USERS = [

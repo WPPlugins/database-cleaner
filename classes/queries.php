@@ -112,16 +112,11 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		return $wpdb->get_var(
 			"
-			SELECT COUNT(pm1.meta_id)
-			FROM $wpdb->postmeta pm1
-			WHERE pm1.meta_id NOT IN(
-				SELECT *
-				FROM (
-					SELECT MAX(pm2.meta_id)
-					FROM $wpdb->postmeta pm2
-					GROUP BY pm2.post_id, pm2.meta_key
-				) x
-			);
+			SELECT COUNT(t1.meta_id) FROM $wpdb->postmeta t1 
+			INNER JOIN $wpdb->postmeta t2  
+			WHERE  t1.meta_id < t2.meta_id 
+			AND  t1.meta_key = t2.meta_key 
+			AND t1.post_id = t2.post_id
 			"
 		);
 	}
@@ -396,16 +391,12 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		$result = $wpdb->query(
 			"
-			DELETE pm1
-			FROM $wpdb->postmeta pm1
-			WHERE pm1.meta_id NOT IN(
-				SELECT *
-				FROM (
-					SELECT MAX(pm2.meta_id)
-					FROM $wpdb->postmeta pm2
-					GROUP BY pm2.post_id, pm2.meta_key
-				) x
-			);
+			DELETE t1
+			FROM $wpdb->postmeta t1 
+			INNER JOIN $wpdb->postmeta t2  
+			WHERE  t1.meta_id < t2.meta_id 
+			AND  t1.meta_key = t2.meta_key 
+			AND t1.post_id = t2.post_id
 			"
 		);
 		if ($result === false) {
