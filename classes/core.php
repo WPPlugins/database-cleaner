@@ -12,6 +12,7 @@ class Meow_DBCLNR_Core
 		$this->is_rest = MeowCommon_Helpers::is_rest();
 		$this->is_cli = defined( 'WP_CLI' ) && WP_CLI;
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
+		new Meow_DBCLNR_Support( $this );
 	}
 
 	function init() {

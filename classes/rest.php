@@ -81,6 +81,11 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_delete_entries' ),
 			) );
+			register_rest_route( $this->namespace, '/delete_tables', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_delete_tables' ),
+			) );
 			register_rest_route( $this->namespace, '/custom_query_count', array(
 				'methods' => 'GET',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
@@ -108,9 +113,11 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_db_sizes() {
+		$db_sizes = $this->admin->get_db_sizes();
+		$data = $this->add_table_info_data($db_sizes);
 		return new WP_REST_Response( [
 			'success' => true,
-			'data' => $this->admin->get_db_sizes(),
+			'data' => $data,
 		], 200 );
 	}
 
@@ -157,10 +164,10 @@ class Meow_DBCLNR_Rest
 			update_option( 'dbclnr_option_checkbox', false );
 		if ( $option_text === '' )
 			update_option( 'dbclnr_option_text', 'Default' );
-		return $this->createValidationResult();
+		return $this->create_validation_result();
 	}
 
-	function createValidationResult( $result = true, $message = null) {
+	function create_validation_result( $result = true, $message = null) {
 		$message = $message ? $message : __( 'OK', 'database-cleaner' );
 		return ['result' => $result, 'message' => $message];
 	}
@@ -174,6 +181,7 @@ class Meow_DBCLNR_Rest
 			];
 		}
 		$data = $this->add_risk_data( $list );
+		$data = $this->add_post_type_info_data( $data );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data
@@ -282,6 +290,50 @@ class Meow_DBCLNR_Rest
 		}
 	}
 
+	function rest_delete_tables( $request ) {
+		$params = $request->get_json_params();
+		$tables = isset( $params['tables'] ) ? $params['tables'] : null;
+		if ( !$tables ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing tables parameters.' ], 400 );
+		}
+		$invalid_tables = [];
+		foreach ( $tables as $table ) {
+			if ( !$this->admin->valid_table_name( $table ) ) {
+				$invalid_tables[] = $table;
+			}
+		}
+		if ( count( $invalid_tables ) > 0 ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Cannot delete tables : ' . implode(',', $invalid_tables),
+			], 400 );
+		}
+		try {
+			$failed = [];
+			foreach ( $tables as $table ) {
+				$result = $this->admin->delete_table( $table );
+				if ($result === false) {
+					$failed[] = $table;
+				}
+			}
+			if ( count($failed) > 0 ) {
+				return new WP_REST_Response( [
+					'success' => false,
+					'data' => $failed,
+					'message' => 'Some tables could not be deleted : ' . implode(',', $failed) . ' (logged the detail in PHP Error Logs.)'
+				], 200 );
+			}
+			return new WP_REST_Response( [
+				'success' => true,
+			], 200 );
+		} catch ( Exception $e ) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
 	function rest_custom_query_count( $request ) {
 		$item = sanitize_text_field( $request->get_param('item') );
 		if ( !$item ) {
@@ -367,6 +419,26 @@ class Meow_DBCLNR_Rest
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
 				'risk' => $options[ 'dbclnr_' . $item['item'] . '_risk' ]
+			] );
+		}
+		return $data;
+	}
+
+	protected function add_table_info_data ( $list ) {
+		$data = array();
+		foreach ( $list as $item ) {
+			$data[] = array_merge( $item, [
+				'info' => apply_filters( 'check_table_info', $item['table'], null )
+			] );
+		}
+		return $data;
+	}
+
+	protected function add_post_type_info_data ( $list ) {
+		$data = array();
+		foreach ( $list as $item ) {
+			$data[] = array_merge( $item, [
+				'info' => apply_filters( 'check_post_type_info', $item['name'], null )
 			] );
 		}
 		return $data;

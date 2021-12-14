@@ -92,6 +92,15 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'high';
 		}
 
+		// Risks Options for Post Types
+		$list_post_types = $this->core->get_post_types();
+		foreach ( $list_post_types as $post_type ) {
+			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'high';
+		}
+		foreach ( Meow_DBCLNR_Support::$core_post_types as $post_type ) {
+			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'ignore';
+		}
+
 		return $options;
 	}
 
@@ -125,8 +134,22 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $results;
 	}
 
+	function get_db_tables() {
+		global $wpdb;
+		$results = $wpdb->get_results( $wpdb->prepare( "
+			SELECT TABLE_NAME 'table'
+			FROM information_schema.TABLES
+			WHERE table_schema = %s
+			",
+			DB_NAME
+		), ARRAY_A );
+
+		return $results;
+	}
+
 	function get_risks_for_risk_threshold( $risk_threshold = '' ) {
 		$risks = [
+			'ignore' => [],
 			'high' => [ 'high', 'medium', 'low' ],
 			'medium' => [ 'medium', 'low' ],
 			'low' => [ 'low' ],
@@ -134,11 +157,24 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $risk_threshold ? $risks[$risk_threshold] : $risks;
 	}
 
+	function delete_table( $table_name ) {
+		global $wpdb;
+		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`;" );
+		if ($result === false) {
+			error_log('PHP Exception: ' . $wpdb->last_error);
+		}
+		return $result;
+	}
+
 	function valid_item_operation( $item, $is_auto_clean = false ) {
 		$all_options = $this->get_all_options();
 		$enable_high_risk = $all_options['dbclnr_high_risk'];
 		$auto_clean_enable_risks = $this->get_risks_for_risk_threshold( $all_options['dbclnr_risk_threshold'] );
 		$risk = $all_options['dbclnr_' . $item . '_risk'];
+
+		if ($risk === 'ignore') {
+			return false;
+		}
 
 		if ($is_auto_clean) {
 			return in_array($risk, $auto_clean_enable_risks);
@@ -156,11 +192,20 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		$enable_high_risk = $all_options['dbclnr_high_risk'];
 		$auto_clean_enable_risks = $this->get_risks_for_risk_threshold( $all_options['dbclnr_risk_threshold'] );
 
+		if ($risk === 'ignore') {
+			return false;
+		}
+
 		if ($is_auto_clean) {
 			return in_array($risk, $auto_clean_enable_risks);
 		}
 
 		return $enable_high_risk || (!$enable_high_risk && $risk !== 'high');
+	}
+
+	function valid_table_name( $table_name ) {
+		$tables = array_column( $this->get_db_tables(), 'table' );
+		return in_array( $table_name, $tables, true );
 	}
 }
 
