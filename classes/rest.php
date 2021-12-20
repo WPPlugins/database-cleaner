@@ -428,7 +428,7 @@ class Meow_DBCLNR_Rest
 		$data = array();
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
-				'info' => apply_filters( 'check_table_info', $item['table'], null )
+				'info' => apply_filters( 'dbclnr_check_table_info', $item['table'], null )
 			] );
 		}
 		return $data;
@@ -438,7 +438,7 @@ class Meow_DBCLNR_Rest
 		$data = array();
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
-				'info' => apply_filters( 'check_post_type_info', $item['name'], null )
+				'info' => apply_filters( 'dbclnr_check_post_type_info', $item['name'], null )
 			] );
 		}
 		return $data;

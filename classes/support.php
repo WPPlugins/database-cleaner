@@ -9,46 +9,42 @@ class Meow_DBCLNR_Support
   public $prefix = "";
   public $active_plugins = null;
 
-  // Tables
-
-  static public $table_to_plugin = [
-    'mclean_scan' => [ 
-      'plugin' => "Media Cleaner",
-      'slugs' => [ 'media_cleaner', 'media-cleaner-pro' ]
-    ],
-    'mclean_refs' => [ 
-      'plugin' => "Media Cleaner",
-      'slugs' => [ 'media_cleaner', 'media-cleaner-pro' ]
-    ],
-    'yoast_seo_links' => [ 
-      'plugin' => "Yoast SEO",
-      'slugs' => [ 'wordpress-seo' ]
-    ],
-    'yoast_seo_meta' => [ 
-      'plugin' => "Yoast SEO",
-      'slugs' => [ 'wordpress-seo' ]
-    ]
-  ];
-
   static public $core_tables = [ 'postmeta', 'posts',
     'terms', 'termmeta', 'term_relationships', 'term_taxonomy',
-    'usermeta', 'users', 'commentmeta', 'comments', 'links', 'options'
-  ];
-
-  // Post Types
-
-  static public $post_type_to_plugin = [
-  ];
-
+    'usermeta', 'users', 'commentmeta', 'comments', 'links', 'options' ];
   static public $core_post_types = [ 'attachment', 'page', 'post', 'revision' ];
+
+  private $support_loaded = false;
+  private $table_to_plugin = null;
+  private $post_type_to_plugin = null;
 
 	public function __construct( $core ) {
     global $wpdb;
     $this->core = $core;
     $this->prefix = $wpdb->prefix;
-    add_filter( 'check_table_info', array( $this, 'check_table_info' ), 10, 1 );
-		add_filter( 'check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
+    add_filter( 'dbclnr_check_table_info', array( $this, 'check_table_info' ), 10, 1 );
+		add_filter( 'dbclnr_check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
 	}
+
+  function get_table_to_plugin() {
+    if ( $this->table_to_plugin === null ) {
+      if ( !$this->support_loaded ) {
+        $this->support_loaded = new Meow_DBCLNR_Support_Core();
+      }
+      $this->table_to_plugin = apply_filters( 'dbclnr_table_to_plugin', [] );
+    }
+    return $this->table_to_plugin;
+  }
+
+  function get_post_type_to_plugin() {
+    if ( $this->post_type_to_plugin === null ) {
+      if ( !$this->support_loaded ) {
+        $this->support_loaded = new Meow_DBCLNR_Support_Core();
+      }
+      $this->post_type_to_plugin = apply_filters( 'dbclnr_post_type_to_plugin', [] );
+    }
+    return $this->post_type_to_plugin;
+  }
 
   function get_active_plugins_list() {
     if ( $this->active_plugins === null ) {
@@ -68,7 +64,7 @@ class Meow_DBCLNR_Support
           return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
         }
       }
-      return [ 'status' => 'warn', 'message' => "{$plugin['plugin']} (not active)" ];
+      return [ 'status' => 'warn', 'message' => "{$plugin['plugin']}" ];
     }
     return [ 'status' => 'info', 'message' => "No info. If you know by which plugin this is used, let me know through the WP forums. Click on the icon to access them. Thank you!" ];
   }
@@ -79,18 +75,16 @@ class Meow_DBCLNR_Support
     if ( strpos( $table_name, $this->prefix ) === 0 ) {
       $table_name = substr( $table_name, strlen( $this->prefix ) );
     }
-
     if ( in_array( $table_name, self::$core_tables ) ) {
       return [ 'status' => 'ok', 'message' => "WordPress" ];
     }
-
-    return $this->check_support( $table_name, self::$table_to_plugin );
+    return $this->check_support( $table_name, $this->get_table_to_plugin() );
 	}
 
 	function check_post_type_info( $post_type ) {
 		if ( in_array( $post_type, self::$core_post_types ) ) {
       return [ 'status' => 'ok', 'message' => "WordPress" ];
     }
-    return $this->check_support( $post_type, self::$post_type_to_plugin );
+    return $this->check_support( $post_type, $this->get_post_type_to_plugin() );
 	}
 }

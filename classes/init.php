@@ -11,7 +11,10 @@ if ( class_exists( 'MeowPro_DBCLNR_Core' ) && class_exists( 'Meow_DBCLNR_Core' )
 spl_autoload_register(function ( $class ) {
   $necessary = true;
   $file = null;
-  if ( strpos( $class, 'Meow_DBCLNR' ) !== false ) {
+  if ( strpos( $class, 'Meow_DBCLNR_Support_' ) !== false ) {
+    $file = DBCLNR_PATH . '/classes/support/' . str_replace( 'meow_dbclnr_support_', '', strtolower( $class ) ) . '.php';
+  }
+  else if ( strpos( $class, 'Meow_DBCLNR' ) !== false ) {
     $file = DBCLNR_PATH . '/classes/' . str_replace( 'meow_dbclnr_', '', strtolower( $class ) ) . '.php';
   }
   else if ( strpos( $class, 'MeowCommon_' ) !== false ) {
