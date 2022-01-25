@@ -3,27 +3,19 @@ Contributors: TigrouMeow
 Tags: database, db, clean, cleaner, optimize, table, orphan, draft
 Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
-Tested up to: 5.8.2
+Tested up to: 5.9
 Requires PHP: 7.0
-Stable tag: 0.0.6
+Stable tag: 0.0.8
 
-Clean your WordPress database. This plugin is clean and fast, handles risk levels, and aims to work even on oversized databases on which other plugins fail to operate.
+Clean your WordPress database. This plugin is fast, clear, and aims to work even on oversized databases where other plugins fail to operate.
 
 == Description ==
 
-Clean your WordPress database. This plugin is simple, handles risk levels, and aims to work even on oversized databases on which other plugins fail to operate.
+Clean your WordPress database. This plugin is fast, clear, and aims to work even on oversized databases where other plugins fail to operate.
 
 === IMPORTANT ===
 
 This plugin does its best to remain safe, but... do not use this plugin if you don't have a recent backup, or if you don't understand what it does! This plugin does its best to help you. Learn how to use it and you will get awesome results :)
-
-=== HOW IT WORKS ===
-
-There are many ways to use this plugin, but here is my recommendation:
-
-- Check each tab, and adjust the risk for each item. Defaults are normally fine, but you might want to lower the risk for the Post Types you don't need. Some plugins are using Post Types to log data, for example, and lowering the risk will authorize Database Cleaner to purge this.
-- Check the Risk Treshold (**Low** is recommended).
-- Click on **Clean DB** every once in a while! It will clean all the items with a risk equal or below to your Risk Threshold.
 
 === BETA VERSION ===
 
@@ -41,6 +33,14 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 1. No screenshot yet.
 
 == Changelog ==
+
+= 0.0.8 (2022/01/25) =
+* Update: Doesn't work with risk level anymore, but a simpler option.
+* Update: UI improvements.
+
+= 0.0.7 (2022/01/11) =
+* Add: Logging.
+* Update: More information about what the plugin is cleaning after clicking the Clean DB button.
 
 = 0.0.6 (2021/12/20) =
 * Update: Nice UI improvements.

@@ -7,12 +7,18 @@ class Meow_DBCLNR_Core
 	public $is_cli = false;
 	public $site_url = null;
 
+	protected $log_file = 'database-cleaner.log';
+	protected $log_dir_path = '';
+	protected $log_file_path = '';
+
 	public function __construct() {
 		$this->site_url = get_site_url();
 		$this->is_rest = MeowCommon_Helpers::is_rest();
 		$this->is_cli = defined( 'WP_CLI' ) && WP_CLI;
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
 		new Meow_DBCLNR_Support( $this );
+		$this->log_dir_path = DBCLNR_PATH . '/logs/';
+		$this->log_file_path = DBCLNR_PATH . '/logs/' . $this->log_file;
 	}
 
 	function init() {
@@ -75,9 +81,22 @@ class Meow_DBCLNR_Core
 		) );
 	}
 
-	function do_custom_query( $query ) {
+	function do_custom_query_count( $query ) {
 		global $wpdb;
-		return $wpdb->get_var( $query );
+		$result = $wpdb->get_var( $query );
+		if ( $result === null ) {
+			throw new RuntimeException($wpdb->last_error);
+		}
+		return $result;
+	}
+
+	function do_custom_query_delete( $query ) {
+		global $wpdb;
+		$result = $wpdb->query( $query );
+		if ( $result === false ) {
+			throw new RuntimeException($wpdb->last_error);
+		}
+		return $result;
 	}
 
 	function delete_entries( $post_type, $post_status ) {
@@ -106,6 +125,38 @@ class Meow_DBCLNR_Core
 				throw new Error('Failed to delete the post.');
 			}
 		}
+		return count($ids);
+	}
+
+	function logs_directory_check() {
+		if ( !file_exists( $this->log_dir_path ) ) {
+			mkdir( $this->log_dir_path, 0777 );
+		}
+	}
+
+	function log( $data = null ) {
+		$this->logs_directory_check();
+		$fh = @fopen( $this->log_file_path, 'a' );
+		if ( !$fh )
+			return false;
+		$date = date( "Y-m-d H:i:s" );
+		if ( is_null( $data ) )
+			fwrite( $fh, "\n" );
+		else
+			fwrite( $fh, "$date: {$data}\n" );
+		fclose( $fh );
+		return true;
+	}
+
+	function get_logs() {
+		if ( !file_exists( $this->log_file_path ) ) {
+			return "No data.";
+		}
+		return file_get_contents( $this->log_file_path );
+	}
+
+	function clear_logs() {
+		unlink( $this->log_file_path );
 	}
 }
 

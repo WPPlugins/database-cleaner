@@ -66,13 +66,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function list_options() {
 
 		$options = [
-			'dbclnr_risk_threshold' => 'low',
 			'dbclnr_aga_threshold' => '7 days',
-			'dbclnr_high_risk' => false,
 			'dbclnr_custom_queries' => [],
 		];
 
-		// Risks Options for All Items
+		// Clean Style Options for All Items
 		$all_items = [
 			Meow_DBCLNR_Items::$POSTS,
 			Meow_DBCLNR_Items::$POSTS_METADATA,
@@ -82,23 +80,23 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		];
 		foreach ( $all_items as $grouped_items ) {
 			foreach ( $grouped_items as $item ) {
-				$options['dbclnr_' . $item['item'] . '_risk'] = $item['risk'];
+				$options['dbclnr_' . $item['item'] . '_clean_style'] = $item['clean_style'];
 			}
 		}
 
-		// Risks Options for Post Types
+		// Clean Style Options for Post Types
 		$list_post_types = $this->core->get_post_types();
 		foreach ( $list_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'high';
+			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
 		}
 
-		// Risks Options for Post Types
+		// Clean Style Options for Post Types
 		$list_post_types = $this->core->get_post_types();
 		foreach ( $list_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'high';
+			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
 		}
 		foreach ( Meow_DBCLNR_Support::$core_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_risk'] = 'ignore';
+			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
 		}
 
 		return $options;
@@ -147,14 +145,38 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $results;
 	}
 
-	function get_risks_for_risk_threshold( $risk_threshold = '' ) {
-		$risks = [
-			'ignore' => [],
-			'high' => [ 'high', 'medium', 'low' ],
-			'medium' => [ 'medium', 'low' ],
-			'low' => [ 'low' ],
-		];
-		return $risk_threshold ? $risks[$risk_threshold] : $risks;
+	function get_autoloaded_options() {
+		global $wpdb;
+		$result = $wpdb->get_results("
+			SELECT option_name, length(option_value) AS option_value_length
+			FROM $wpdb->options
+			WHERE autoload = 'yes'
+			ORDER BY option_value_length DESC
+		", ARRAY_A );
+
+		return $result;
+	}
+
+	function delete_autoloaded_option( $option_name ) {
+		global $wpdb;
+		$result = $wpdb->query( $wpdb->prepare( "
+			DELETE t
+			FROM $wpdb->options t
+			WHERE option_name = %s
+		", $option_name ) );
+
+		return $result;
+	}
+
+	function disable_autoloaded_option( $option_name ) {
+		global $wpdb;
+		$result = $wpdb->query( $wpdb->prepare( "
+			UPDATE $wpdb->options
+			SET autoload = 'no'
+			WHERE option_name = %s
+		", $option_name ) );
+
+		return $result;
 	}
 
 	function delete_table( $table_name ) {
@@ -168,39 +190,21 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function valid_item_operation( $item, $is_auto_clean = false ) {
 		$all_options = $this->get_all_options();
-		$enable_high_risk = $all_options['dbclnr_high_risk'];
-		$auto_clean_enable_risks = $this->get_risks_for_risk_threshold( $all_options['dbclnr_risk_threshold'] );
-		$risk = $all_options['dbclnr_' . $item . '_risk'];
+		$clean_style = $all_options['dbclnr_' . $item . '_clean_style'];
 
-		if ($risk === 'ignore') {
+		if ($clean_style === 'never') {
 			return false;
 		}
 
-		if ($is_auto_clean) {
-			return in_array($risk, $auto_clean_enable_risks);
-		}
-
-		return $enable_high_risk || (!$enable_high_risk && $risk !== 'high');
+		return !$is_auto_clean || ($is_auto_clean && $clean_style === 'auto');
 	}
 
-	function valid_custom_query_operation( $risk, $is_auto_clean = false ) {
-		if ( !$risk ) {
+	function valid_custom_query_operation( $clean_style, $is_auto_clean = false ) {
+		if ( !$clean_style || $clean_style === 'never') {
 			return false;
 		}
 
-		$all_options = $this->get_all_options();
-		$enable_high_risk = $all_options['dbclnr_high_risk'];
-		$auto_clean_enable_risks = $this->get_risks_for_risk_threshold( $all_options['dbclnr_risk_threshold'] );
-
-		if ($risk === 'ignore') {
-			return false;
-		}
-
-		if ($is_auto_clean) {
-			return in_array($risk, $auto_clean_enable_risks);
-		}
-
-		return $enable_high_risk || (!$enable_high_risk && $risk !== 'high');
+		return !$is_auto_clean || ($is_auto_clean && $clean_style === 'auto');
 	}
 
 	function valid_table_name( $table_name ) {
