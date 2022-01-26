@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9
 Requires PHP: 7.0
-Stable tag: 0.0.8
+Stable tag: 0.0.9
 
 Clean your WordPress database. This plugin is fast, clear, and aims to work even on oversized databases where other plugins fail to operate.
 
@@ -34,7 +34,7 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 
 == Changelog ==
 
-= 0.0.8 (2022/01/25) =
+= 0.0.9 (2022/01/26) =
 * Update: Doesn't work with risk level anymore, but a simpler option.
 * Update: UI improvements.
 

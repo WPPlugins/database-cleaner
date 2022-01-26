@@ -12,7 +12,8 @@ class Meow_DBCLNR_Support
   static public $core_tables = [ 'postmeta', 'posts',
     'terms', 'termmeta', 'term_relationships', 'term_taxonomy',
     'usermeta', 'users', 'commentmeta', 'comments', 'links', 'options' ];
-  static public $core_post_types = [ 'attachment', 'page', 'post', 'revision' ];
+  static public $core_post_types = [ 'attachment', 'page', 'post', 'revision', 'custom_css',
+    'nav_menu_item', 'oembed_cache', 'wp_block' ];
 
   private $support_loaded = false;
   private $table_to_plugin = null;
@@ -66,7 +67,7 @@ class Meow_DBCLNR_Support
       }
       return [ 'status' => 'warn', 'message' => "{$plugin['plugin']}" ];
     }
-    return [ 'status' => 'info', 'message' => "No info. If you know by which plugin this is used, let me know through the WP forums. Click on the icon to access them. Thank you!" ];
+    return [ 'status' => 'info', 'message' => "" ];
   }
 
   function check_table_info( $table_name )

@@ -3,7 +3,7 @@
 class Meow_DBCLNR_Support_MeowApps {
 
   public function __construct() {
-		add_action( 'dbclnr_table_to_plugin', array( $this, 'table_to_plugin' ) );
+		add_filter( 'dbclnr_table_to_plugin', array( $this, 'table_to_plugin' ), 10, 1 );
 	}
 
   function table_to_plugin( $tables ) {

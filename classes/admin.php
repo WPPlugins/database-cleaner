@@ -89,14 +89,8 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		foreach ( $list_post_types as $post_type ) {
 			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
 		}
-
-		// Clean Style Options for Post Types
-		$list_post_types = $this->core->get_post_types();
-		foreach ( $list_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
-		}
 		foreach ( Meow_DBCLNR_Support::$core_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
+			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'never';
 		}
 
 		return $options;
