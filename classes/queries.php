@@ -49,7 +49,7 @@ class Meow_DBCLNR_Queries
 	 * Count queries
 	 * ======================== */
 
-	public static function count_posts_revision($age_threshold)
+	public static function count_posts_revision( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
 		global $wpdb;
@@ -64,7 +64,7 @@ class Meow_DBCLNR_Queries
 		));
 	}
 
-	public static function count_posts_auto_drafts($age_threshold)
+	public static function count_posts_auto_drafts( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
 		global $wpdb;
@@ -79,7 +79,7 @@ class Meow_DBCLNR_Queries
 		));
 	}
 
-	public static function count_posts_deleted_posts($age_threshold)
+	public static function count_posts_deleted_posts( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
 		global $wpdb;
@@ -307,138 +307,253 @@ class Meow_DBCLNR_Queries
 	 * Delete queries
 	 * ======================== */
 
-	public static function delete_posts_revision($age_threshold)
+	public static function get_bulk_delete_threshold()
+	{
+		return get_option( 'dbclnr_bulk_batch_size', 100 );
+	}
+
+	public static function delete_posts_revision( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
+		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$ids = $wpdb->get_col( $wpdb->prepare(
 			"
-			SELECT ID 
-			FROM   $wpdb->posts 
-			WHERE  post_modified < %s 
+			SELECT ID
+			FROM   $wpdb->posts
+			WHERE  post_modified < %s
 			AND post_type = 'revision'
+			LIMIT %d
 			",
-			$week_ago->format('Y-m-d H:i:s')
-		));
-		foreach ($ids as $id) {
-			$result = wp_delete_post($id, true);
-			if (!$result) {
-				throw new Error('Failed to delete the post.');
-			}
+			$week_ago->format('Y-m-d H:i:s'), $limit
+		) );
+		if ( count($ids) === 0 ) {
+			return 0;
 		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
+			"
+			DELETE t1
+			FROM $wpdb->posts t1
+			WHERE t1.ID IN ( $placeholder )
+			",
+			$ids
+		) );
+		if ($result === false) {
+			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
+		}
+		return $result;
 	}
 
-	public static function delete_posts_auto_drafts($age_threshold)
+	public static function delete_posts_auto_drafts( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
+		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
 		$ids = $wpdb->get_col($wpdb->prepare(
 			"
-			SELECT ID 
-			FROM   $wpdb->posts 
-			WHERE  post_modified < %s 
+			SELECT ID
+			FROM   $wpdb->posts
+			WHERE  post_modified < %s
 			AND post_status = 'auto-draft'
+			LIMIT %d
 			",
-			$week_ago->format('Y-m-d H:i:s')
+			$week_ago->format('Y-m-d H:i:s'), $limit
 		));
-		foreach ($ids as $id) {
-			$result = wp_delete_post($id, true);
-			if (!$result) {
-				throw new Error('Failed to delete the post.');
-			}
+		if ( count($ids) === 0 ) {
+			return 0;
 		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
+			"
+			DELETE t1
+			FROM $wpdb->posts t1
+			WHERE t1.ID IN ( $placeholder )
+			",
+			$ids
+		) );
+		if ($result === false) {
+			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
+		}
+		return $result;
 	}
 
-	public static function delete_posts_deleted_posts($age_threshold)
+	public static function delete_posts_deleted_posts( $age_threshold )
 	{
 		$week_ago = new DateTime('-' . $age_threshold);
+		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
 		$ids = $wpdb->get_col($wpdb->prepare(
 			"
-			SELECT ID 
-			FROM   $wpdb->posts 
-			WHERE  post_modified < %s 
+			SELECT ID
+			FROM   $wpdb->posts
+			WHERE  post_modified < %s
 			AND post_status = 'trash'
+			LIMIT %d
 			",
-			$week_ago->format('Y-m-d H:i:s')
+			$week_ago->format('Y-m-d H:i:s'), $limit
 		));
-		foreach ($ids as $id) {
-			$result = wp_delete_post($id, true);
-			if (!$result) {
-				throw new Error('Failed to delete the post.');
-			}
+		if ( count($ids) === 0 ) {
+			return 0;
 		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
+			"
+			DELETE t1
+			FROM $wpdb->posts t1
+			WHERE t1.ID IN ( $placeholder )
+			",
+			$ids
+		) );
+		if ($result === false) {
+			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
+		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_orphaned_post_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"
+			SELECT pm.meta_id
+			FROM $wpdb->postmeta pm
+			LEFT JOIN $wpdb->posts wp ON wp.ID = pm.post_id
+			WHERE wp.ID IS NULL
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE pm
 			FROM $wpdb->postmeta pm
-			LEFT JOIN $wpdb->posts wp ON wp.ID = pm.post_id
-			WHERE wp.ID IS NULL;
-			"
-		);
+			WHERE pm.meta_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the orphaned post meta.');
+			throw new Error('Failed to delete the orphaned post meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_duplicated_post_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
 			"
-			DELETE t1
-			FROM $wpdb->postmeta t1 
-			INNER JOIN $wpdb->postmeta t2  
-			WHERE  t1.meta_id < t2.meta_id 
-			AND  t1.meta_key = t2.meta_key 
+			SELECT t1.meta_id
+			FROM $wpdb->postmeta t1
+			INNER JOIN $wpdb->postmeta t2
+			WHERE  t1.meta_id < t2.meta_id
+			AND  t1.meta_key = t2.meta_key
 			AND t1.post_id = t2.post_id
-			"
-		);
-		if ($result === false) {
-			throw new Error('Failed to delete the duplicated post meta.');
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
 		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
+			"
+			DELETE pm
+			FROM $wpdb->postmeta pm
+			WHERE pm.meta_id IN ( $placeholder )
+			",
+			$ids
+		) );
+		if ($result === false) {
+			throw new Error('Failed to delete the duplicated post meta. : ' . $wpdb->last_error);
+		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_oembed_caches_in_post_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_posts_metadata_oembed_caches_in_post_meta();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE pm
 			FROM $wpdb->postmeta pm
-			WHERE pm.meta_key LIKE '_oembed_%';
-			"
-		);
+			WHERE pm.meta_id IN (
+				SELECT *
+				FROM (
+					SELECT pm2.meta_id
+					FROM $wpdb->postmeta pm2
+					WHERE pm.meta_key LIKE '_oembed_%'
+					LIMIT %d
+				) x
+			)
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the oembed caches in post meta.');
+			throw new Error('Failed to delete the oembed caches in post meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_orphaned_term_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"
+			SELECT tm.meta_id
+			FROM $wpdb->termmeta tm
+			LEFT JOIN $wpdb->terms t on t.term_id = tm.term_id
+			WHERE t.term_id IS NULL
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE tm
 			FROM $wpdb->termmeta tm
-			LEFT JOIN $wpdb->terms t on t.term_id = tm.term_id
-			WHERE t.term_id IS NULL;
-			"
-		);
+			WHERE tm.meta_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the orphaned term meta.');
+			throw new Error('Failed to delete the orphaned term meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_duplicated_term_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_posts_metadata_duplicated_term_meta();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE tm1
 			FROM $wpdb->termmeta tm1
@@ -449,66 +564,125 @@ class Meow_DBCLNR_Queries
 					FROM $wpdb->termmeta tm2
 					GROUP BY tm2.term_id, tm2.meta_key
 				) x
-			);
-			"
-		);
+			)
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the duplicated term meta.');
+			throw new Error('Failed to delete the duplicated term meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_orphaned_term_relationship()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col( $wpdb->prepare(
+			"
+			SELECT tr.object_id
+			FROM $wpdb->term_relationships tr
+			LEFT JOIN $wpdb->posts p ON tr.object_id = p.ID
+			WHERE p.ID IS NULL
+			LIMIT %d
+			",
+			$limit
+		) );
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE tr
 			FROM $wpdb->term_relationships tr
-			LEFT JOIN $wpdb->posts p ON tr.object_id = p.ID
-			WHERE p.ID IS NULL;
-			"
-		);
+			WHERE tr.object_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the orphaned term relationship.');
+			throw new Error('Failed to delete the orphaned term relationship. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_posts_metadata_unused_terms()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"
+			SELECT t.term_id
+			FROM $wpdb->terms t
+			LEFT JOIN $wpdb->term_taxonomy tt ON tt.term_id = t.term_id
+			WHERE tt.term_taxonomy_id IS NULL
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE t
 			FROM $wpdb->terms t
-			LEFT JOIN $wpdb->term_taxonomy tt ON tt.term_id = t.term_id
-			WHERE tt.term_taxonomy_id IS NULL;
-			"
-		);
+			WHERE t.term_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the unused terms.');
+			throw new Error('Failed to delete the unused terms. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_users_orphaned_user_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"
+			SELECT um.umeta_id
+			FROM $wpdb->usermeta um
+			LEFT JOIN $wpdb->users u ON u.ID = um.user_id
+			WHERE u.ID IS NULL
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE um
 			FROM $wpdb->usermeta um
-			LEFT JOIN $wpdb->users u ON u.ID = um.user_id
-			WHERE u.ID IS NULL;
-			"
-		);
+			WHERE um.umeta_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the orphaned user meta.');
+			throw new Error('Failed to delete the orphaned user meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_users_duplicated_user_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_users_duplicated_user_meta();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE um1
 			FROM $wpdb->usermeta um1
@@ -519,76 +693,125 @@ class Meow_DBCLNR_Queries
 					FROM $wpdb->usermeta um2
 					GROUP BY um2.user_id, um2.meta_key
 				) x
-			);
-			"
-		);
+			)
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the duplicated user meta.');
+			throw new Error('Failed to delete the duplicated user meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_comments_unapproved_comments()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_comments_unapproved_comments();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE FROM $wpdb->comments
 			WHERE comment_approved = '0'
-			"
-		);
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the unapproved comments.');
+			throw new Error('Failed to delete the unapproved comments. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_comments_spammed_comments()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_comments_spammed_comments();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE FROM $wpdb->comments
 			WHERE comment_approved = 'spam'
-			"
-		);
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the spammed comments.');
+			throw new Error('Failed to delete the spammed comments. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_comments_deleted_comments()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_comments_deleted_comments();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE FROM $wpdb->comments
 			WHERE comment_approved = 'trash'
-			"
-		);
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the deleted comments.');
+			throw new Error('Failed to delete the deleted comments. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_comments_orphaned_comments_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$limit = self::get_bulk_delete_threshold();
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"
+			SELECT cm.meta_id
+			FROM $wpdb->commentmeta cm
+			LEFT JOIN $wpdb->comments c ON c.comment_ID = cm.comment_id
+			WHERE c.comment_ID IS NULL
+			LIMIT %d
+			",
+			$limit
+		));
+		if ( count($ids) === 0 ) {
+			return 0;
+		}
+
+		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE cm
 			FROM $wpdb->commentmeta cm
-			LEFT JOIN $wpdb->comments c ON c.comment_ID = cm.comment_id
-			WHERE c.comment_ID IS NULL;
-			"
-		);
+			WHERE cm.meta_id IN ( $placeholder )
+			",
+			$ids
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the orphaned comments meta.');
+			throw new Error('Failed to delete the orphaned comments meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_comments_duplicated_comments_meta()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_comments_duplicated_comments_meta();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE cm1
 			FROM $wpdb->commentmeta cm1
@@ -599,25 +822,36 @@ class Meow_DBCLNR_Queries
 					FROM $wpdb->commentmeta cm2
 					GROUP BY cm2.comment_id, cm2.meta_key
 				) x
-			);
-			"
-		);
+			)
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the duplicated comments meta.');
+			throw new Error('Failed to delete the duplicated comments meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 
 	public static function delete_options_transient_options()
 	{
 		global $wpdb;
-		$result = $wpdb->query(
+		$count = self::count_options_transient_options();
+		if ($count === 0) {
+			return 0;
+		}
+		$limit = self::get_bulk_delete_threshold();
+		$result = $wpdb->query( $wpdb->prepare(
 			"
 			DELETE FROM $wpdb->options
-			WHERE option_name LIKE '_transient_%';
-			"
-		);
+			WHERE option_name LIKE '_transient_%'
+			LIMIT %d
+			",
+			$limit
+		) );
 		if ($result === false) {
-			throw new Error('Failed to delete the duplicated comments meta.');
+			throw new Error('Failed to delete the duplicated comments meta. : ' . $wpdb->last_error);
 		}
+		return $result;
 	}
 }

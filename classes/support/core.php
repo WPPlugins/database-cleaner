@@ -15,6 +15,7 @@ class Meow_DBCLNR_Support_Core {
     new Meow_DBCLNR_Support_WordPress_SEO();
     new Meow_DBCLNR_Support_WooCommerce();
     new Meow_DBCLNR_Support_WP_Data_Access();
+    new Meow_DBCLNR_Support_WPMU();
 	}
 
 }

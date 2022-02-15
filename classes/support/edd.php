@@ -19,7 +19,8 @@ class Meow_DBCLNR_Support_EDD {
     }
 
     // EDD
-    $support_tables = ['edd_customers', 'edd_customermeta', 'edd_notifications'];
+    $support_tables = ['edd_customers', 'edd_customermeta', 'edd_notifications', 'edd_license_log',
+      'edd_log', 'edd_subscription_log'];
     foreach ( $support_tables as $table ) {
       $tables[$table] = [ 'plugin' => "Easy Digital Downloads",  'slugs' => [ 'easy-digital-downloads' ] ];
     }
@@ -46,7 +47,7 @@ class Meow_DBCLNR_Support_EDD {
     $support_tables = ['edd_mailchimp_lists', 'edd_mailchimp_downloads_lists', 'edd_mailchimp_interests',
       'edd_mailchimp_downloads_interests'];
     foreach ( $support_tables as $table ) {
-      $tables[$table] = [ 'plugin' => "EDD - Mailchimp",  'slugs' => [ 'edd-mailchimp' ] ];
+      $tables[$table] = [ 'plugin' => "EDD - Mailchimp",  'slugs' => [ 'edd-mail-chimp' ] ];
     }
 
     return $tables;

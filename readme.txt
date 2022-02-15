@@ -5,13 +5,13 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9
 Requires PHP: 7.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 
-Clean your WordPress database. This plugin is fast, clear, and aims to work even on oversized databases where other plugins fail to operate.
+Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
 
 == Description ==
 
-Clean your WordPress database. This plugin is fast, clear, and aims to work even on oversized databases where other plugins fail to operate.
+Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
 
 === IMPORTANT ===
 
@@ -33,6 +33,11 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 1. No screenshot yet.
 
 == Changelog ==
+
+= 0.1.1 (2022/02/15) =
+* Add: Finally, support for big installs, with buffered deletions!
+* Update: A bunch of fixes and enhancements.
+* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Thanks!
 
 = 0.1.0 (2022/01/26) =
 * Update: Doesn't work with risk level anymore, but a simpler option.

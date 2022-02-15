@@ -22,7 +22,7 @@ class Meow_DBCLNR_Support_WooCommerce {
   }
 
   function post_type_to_plugin( $post_types ) {
-    $woo_post_types = ['product'];
+    $woo_post_types = ['product', 'shop_coupon', 'shop_order', 'shop_order_refund'];
     foreach ( $woo_post_types as $post_type ) {
       $post_types[$post_type] = [ 'plugin' => "WooCommerce", 'slugs' => [ 'woocommerce' ] ];
     }

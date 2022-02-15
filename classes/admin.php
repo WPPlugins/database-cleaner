@@ -68,6 +68,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		$options = [
 			'dbclnr_aga_threshold' => '7 days',
 			'dbclnr_custom_queries' => [],
+			'dbclnr_bulk_batch_size' => 100,
 		];
 
 		// Clean Style Options for All Items
@@ -94,6 +95,12 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		}
 
 		return $options;
+	}
+
+	function get_bulk_delete_threshold() {
+		$key = 'dbclnr_bulk_batch_size';
+		$options = $this->list_options();
+		return get_option( $key, $options[$key] );
 	}
 
 	function get_all_options() {
@@ -159,6 +166,9 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			WHERE option_name = %s
 		", $option_name ) );
 
+		if ($result === false) {
+			throw new Error('Failed to delete the autoloaded options.:' . $wpdb->last_error);
+		}
 		return $result;
 	}
 

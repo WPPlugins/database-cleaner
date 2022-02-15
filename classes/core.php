@@ -59,25 +59,32 @@ class Meow_DBCLNR_Core
 		return $wpdb->get_col( "SELECT DISTINCT post_type FROM $wpdb->posts" );
 	}
 
-	function get_entry_count( $post_type, $post_status ) {
-		$week_ago = new DateTime('-1 week');
-		global $wpdb;
-		$post_type_where_caluse = "";
-		$post_status_where_caluse = "";
+  function calculate_posts_query_parameters( $post_type, $post_status, $age_threshold ) {
+    global $wpdb;
+    $before_date = new DateTime( '-' . $age_threshold );
+		$where_type = "";
+		$where_status = "";
 		if ($post_type) {
-			$post_type_where_caluse = $wpdb->prepare( " AND post_type = %s ", $post_type );
+			$where_type = $wpdb->prepare( " AND post_type = %s ", $post_type );
 		}
 		if ($post_status) {
-			$post_status_where_caluse = $wpdb->prepare( " AND post_status = %s ", $post_status );
+			$where_status = $wpdb->prepare( " AND post_status = %s ", $post_status );
 		}
+    return [ $where_type, $where_status, $before_date ];
+  }
+
+	function get_entry_count( $post_type, $post_status, $age_threshold ) {
+		global $wpdb;
+    list( $where_type, $where_status, $before_date ) = 
+      $this->calculate_posts_query_parameters( $post_type, $post_status, $age_threshold );
 		return $wpdb->get_var( $wpdb->prepare( "
 			SELECT COUNT(ID) 
 			FROM   $wpdb->posts 
 			WHERE  post_modified < %s 
-			$post_type_where_caluse
-			$post_status_where_caluse
+			$where_type
+			$where_status
 			",
-			$week_ago->format('Y-m-d H:i:s')
+			$before_date->format('Y-m-d H:i:s')
 		) );
 	}
 
@@ -99,33 +106,23 @@ class Meow_DBCLNR_Core
 		return $result;
 	}
 
-	function delete_entries( $post_type, $post_status ) {
-		$week_ago = new DateTime('-1 week');
+	function delete_entries( $post_type, $post_status, $age_threshold ) {
 		global $wpdb;
-		$post_type_where_caluse = "";
-		$post_status_where_caluse = "";
-		if ($post_type) {
-			$post_type_where_caluse = $wpdb->prepare( " AND post_type = %s ", $post_type );
+    list( $where_type, $where_status, $before_date ) = 
+      $this->calculate_posts_query_parameters( $post_type, $post_status, $age_threshold );
+		$limit = $this->admin->get_bulk_delete_threshold();
+    $query =  $wpdb->prepare( "DELETE 
+      FROM $wpdb->posts 
+      WHERE post_modified < %s 
+      $where_type
+      $where_status
+      LIMIT %d", $before_date->format('Y-m-d H:i:s'), $limit
+    );
+		$count = $wpdb->query( $query );
+		if ( $count === false ) {
+			throw new Error('Failed to delete entries.');
 		}
-		if ($post_status) {
-			$post_status_where_caluse = $wpdb->prepare( " AND post_status = %s ", $post_status );
-		}
-		$ids = $wpdb->get_col( $wpdb->prepare( "
-			SELECT ID 
-			FROM   $wpdb->posts 
-			WHERE  post_modified < %s 
-			$post_type_where_caluse
-			$post_status_where_caluse
-			",
-			$week_ago->format('Y-m-d H:i:s')
-		) );
-		foreach ( $ids as $id ) {
-			$result = wp_delete_post( $id, true );
-			if (!$result) {
-				throw new Error('Failed to delete the post.');
-			}
-		}
-		return count($ids);
+		return $count;
 	}
 
 	function logs_directory_check() {

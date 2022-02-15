@@ -8,7 +8,7 @@ class Meow_DBCLNR_Support_MeowApps {
 
   function table_to_plugin( $tables ) {
     // Photo Engine
-    $support_tables = ['lrsync', 'lrsync_meta', 'lrsync_relations'];
+    $support_tables = ['lrsync', 'lrsync_meta', 'lrsync_relations', 'lrsync_collections'];
     foreach ( $support_tables as $table ) {
       $tables[$table] = [ 'plugin' => "Photo Engine", 'slugs' => [ 'wplr-sync' ] ];
     }

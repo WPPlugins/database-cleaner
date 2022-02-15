@@ -298,11 +298,22 @@ class Meow_DBCLNR_Rest
 		if ( !$option_name ) {
 			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing an option name parameter.' ], 400 );
 		}
-		$data = $this->admin->delete_autoloaded_option( $option_name );
-		return new WP_REST_Response( [
-			'success' => true,
-			'data' => $data,
-		], 200 );
+		try {
+			$result = $this->admin->delete_autoloaded_option( $option_name );
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => [
+					'deleted' => $result,
+					'finished' => $this->is_finished( $result ),
+				],
+			], 200 );
+		}
+		catch (Exception $e) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
 	}
 
 	function rest_disable_autoloaded_option( $request ) {
@@ -323,8 +334,9 @@ class Meow_DBCLNR_Rest
 		if ( !$item ) {
 			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
 		}
+		$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+		$age_threshold = $age_threshold === 'none' ? 0 : $age_threshold;
 		if ( array_key_exists( $item, Meow_DBCLNR_Queries::$COUNT ) ) {
-			$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
 			return new WP_REST_Response( [
 				'success' => true,
 				'data' => Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$COUNT[$item]}($age_threshold),
@@ -339,7 +351,7 @@ class Meow_DBCLNR_Rest
 		${$param['var']} = $param['value'];
 		return new WP_REST_Response( [
 			'success' => true,
-			'data' => $this->core->get_entry_count( $post_type, $post_status ),
+			'data' => $this->core->get_entry_count( $post_type, $post_status, $age_threshold ),
 		], 200 );
 	}
 
@@ -356,25 +368,40 @@ class Meow_DBCLNR_Rest
 				'message' => 'Cannot delete this entry due to its clean style.'
 			], 400 );
 		}
-		if ( array_key_exists( $item, Meow_DBCLNR_Queries::$QUERIES ) ) {
-			$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
-			Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$QUERIES[$item]}($age_threshold);
-			return new WP_REST_Response( [ 'success' => true ], 200 );
-		}
-		$post_type = null;
-		$post_status = null;
-		$param = $this->get_item_param($item);
-		if ( !$param ) {
-			return new WP_REST_Response( [ 'success' => false, 'message' => 'This item does not exists.' ], 400 );
-		}
-		${$param['var']} = $param['value'];
+		$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+		$age_threshold = $age_threshold === 'none' ? 0 : $age_threshold;
 		try {
-			$affected = $this->core->delete_entries( $post_type, $post_status );
+			if ( array_key_exists( $item, Meow_DBCLNR_Queries::$QUERIES ) ) {
+				$result = Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$QUERIES[$item]}( $age_threshold );
+				return new WP_REST_Response( [
+					'success' => true,
+					'data' => [
+						'deleted' => $result,
+						'finished' => $this->is_finished( $result ),
+					],
+				], 200 );
+			}
+
+			$post_type = null;
+			$post_status = null;
+			$param = $this->get_item_param($item);
+			if ( !$param ) {
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'This item does not exists.' ], 400 );
+			}
+
+			${$param['var']} = $param['value'];
+			$affected = $this->core->delete_entries( $post_type, $post_status, $age_threshold );
 			if ($is_auto_clean) {
 				$name = Meow_DBCLNR_Items::getName( $item ) ?? $item;
 				$this->core->log("✅ {$name}: deleted {$affected} entries.");
 			}
-			return new WP_REST_Response( [ 'success' => true ], 200 );
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => [
+					'deleted' => $affected,
+					'finished' => $this->is_finished( $affected ),
+				],
+			], 200 );
 		}
 		catch (Exception $e) {
 			return new WP_REST_Response([
@@ -491,13 +518,15 @@ class Meow_DBCLNR_Rest
 			return new WP_REST_Response( [ 'success' => false, 'message' => 'Not found the query for deleting.' ], 400 );
 		}
 		try {
-			$data = $this->core->do_custom_query_delete( $query );
+			$result = $this->core->do_custom_query_delete( $query );
 			if ($is_auto_clean) {
-				$this->core->log("✅ {$name}: deleted {$data} entries.");
+				$this->core->log("✅ {$name}: deleted {$result} entries.");
 			}
 			return new WP_REST_Response( [
 				'success' => true,
-				'data' => $data,
+				'data' => [
+					'deleted' => $result,
+				],
 			], 200 );
 		} catch ( RuntimeException $e ) {
 			return new WP_REST_Response( [
@@ -561,5 +590,10 @@ class Meow_DBCLNR_Rest
 			] );
 		}
 		return $data;
+	}
+
+	protected function is_finished ( $affected ) {
+		$limit = $this->admin->get_bulk_delete_threshold();
+		return $affected < $limit;
 	}
 }

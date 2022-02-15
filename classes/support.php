@@ -13,7 +13,7 @@ class Meow_DBCLNR_Support
     'terms', 'termmeta', 'term_relationships', 'term_taxonomy',
     'usermeta', 'users', 'commentmeta', 'comments', 'links', 'options' ];
   static public $core_post_types = [ 'attachment', 'page', 'post', 'revision', 'custom_css',
-    'nav_menu_item', 'oembed_cache', 'wp_block' ];
+    'nav_menu_item', 'oembed_cache', 'wp_block', 'customize_changeset' ];
 
   private $support_loaded = false;
   private $table_to_plugin = null;

@@ -2,8 +2,8 @@
 /*
 Plugin Name: Database Cleaner
 Plugin URI: https://meowapps.com
-Description: Clean your WordPress database. This plugin is simple, handles risk levels, and aims to work even on oversized databases on which other plugins fail to operate.
-Version: 0.1.0
+Description: Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
+Version: 0.1.1
 Author: Jordy Meow
 Author URI: https://meowapps.com
 Text Domain: database-cleaner
@@ -13,7 +13,7 @@ http://www.opensource.org/licenses/mit-license.php
 http://www.gnu.org/licenses/gpl.html
 */
 
-define( 'DBCLNR_VERSION', '0.1.0' );
+define( 'DBCLNR_VERSION', '0.1.1' );
 define( 'DBCLNR_PREFIX', 'dbclnr' );
 define( 'DBCLNR_DOMAIN', 'database-cleaner' );
 define( 'DBCLNR_ENTRY', __FILE__ );

@@ -1,0 +1,13 @@
+{
+  "tables": {
+    "ewwwio_images": {
+      "plugins": [{ "name": "EWWW Image Optimizer", "slug": "ewww-image-optimizer" }]
+    }
+  },
+  "posts": {
+
+  },
+  "options": {
+
+  }
+}
