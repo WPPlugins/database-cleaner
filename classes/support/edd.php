@@ -54,10 +54,21 @@ class Meow_DBCLNR_Support_EDD {
   }
 
   function post_type_to_plugin( $post_types ) {
-    $woo_post_types = ['download', 'edd_discount', 'edd_payment', 'edd_receipt', 'eddcurrency', 'edd-checkout-fields'];
-    foreach ( $woo_post_types as $post_type ) {
+    $edd_post_types = ['download', 'edd_discount', 'edd_payment', 'edd_receipt', 'eddcurrency', 'edd-checkout-fields', 'edd_log'];
+    foreach ( $edd_post_types as $post_type ) {
       $post_types[$post_type] = [ 'plugin' => "Easy Digital Downloads", 'slugs' => [ 'easy-digital-downloads' ] ];
     }
+
+    $edd_post_types = ['edd_license_log'];
+    foreach ( $edd_post_types as $post_type ) {
+      $post_types[$post_type] = [ 'plugin' => "EDD - Software Licensing", 'slugs' => [ 'edd-software-licensing' ] ];
+    }
+
+    $edd_post_types = ['edd_subscription_log'];
+    foreach ( $edd_post_types as $post_type ) {
+      $post_types[$post_type] = [ 'plugin' => "EDD - Recurring Payments", 'slugs' => [ 'edd-recurring' ] ];
+    }
+
     return $post_types;
   }
 
