@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 
 Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
 
@@ -34,7 +34,7 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 
 == Changelog ==
 
-= 0.1.3 (2022/03/04)
+= 0.1.4 (2022/03/04)
 * Add: A way to look into the data which is going to be removed.
 * Add: More ways to delete in bulk.
 * Fix: A few UI bugs related to refreshing.
