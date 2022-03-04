@@ -59,19 +59,19 @@ class Meow_DBCLNR_Core
 		return $wpdb->get_col( "SELECT DISTINCT post_type FROM $wpdb->posts" );
 	}
 
-  function calculate_posts_query_parameters( $post_type, $post_status, $age_threshold ) {
-    global $wpdb;
-    $before_date = new DateTime( '-' . $age_threshold );
-		$where_type = "";
-		$where_status = "";
-		if ($post_type) {
-			$where_type = $wpdb->prepare( " AND post_type = %s ", $post_type );
-		}
-		if ($post_status) {
-			$where_status = $wpdb->prepare( " AND post_status = %s ", $post_status );
-		}
-    return [ $where_type, $where_status, $before_date ];
-  }
+	function calculate_posts_query_parameters( $post_type, $post_status, $age_threshold ) {
+		global $wpdb;
+		$before_date = new DateTime( '-' . $age_threshold );
+			$where_type = "";
+			$where_status = "";
+			if ($post_type) {
+				$where_type = $wpdb->prepare( " AND post_type = %s ", $post_type );
+			}
+			if ($post_status) {
+				$where_status = $wpdb->prepare( " AND post_status = %s ", $post_status );
+			}
+		return [ $where_type, $where_status, $before_date ];
+	}
 
 	function get_entry_count( $post_type, $post_status, $age_threshold ) {
 		global $wpdb;
@@ -86,6 +86,22 @@ class Meow_DBCLNR_Core
 			",
 			$before_date->format('Y-m-d H:i:s')
 		) );
+	}
+
+	function get_entries( $post_type, $post_status, $age_threshold ) {
+		global $wpdb;
+    list( $where_type, $where_status, $before_date ) =
+		$this->calculate_posts_query_parameters( $post_type, $post_status, $age_threshold );
+		return $wpdb->get_results( $wpdb->prepare( "
+			SELECT *
+			FROM   $wpdb->posts
+			WHERE  post_modified < %s
+			$where_type
+			$where_status
+			LIMIT 0, %d
+			",
+			$before_date->format('Y-m-d H:i:s'), Meow_DBCLNR_Queries::$GET_LIMIT
+		), ARRAY_A );
 	}
 
 	function do_custom_query_count( $query ) {

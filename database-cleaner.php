@@ -13,7 +13,7 @@ http://www.opensource.org/licenses/mit-license.php
 http://www.gnu.org/licenses/gpl.html
 */
 
-define( 'DBCLNR_VERSION', '0.1.2' );
+define( 'DBCLNR_VERSION', '0.1.3' );
 define( 'DBCLNR_PREFIX', 'dbclnr' );
 define( 'DBCLNR_DOMAIN', 'database-cleaner' );
 define( 'DBCLNR_ENTRY', __FILE__ );

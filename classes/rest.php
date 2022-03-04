@@ -76,6 +76,10 @@ class Meow_DBCLNR_Rest
 				'methods' => 'GET',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_autoloaded_options' ),
+				'args' => array(
+					'limit' => array( 'required' => false, 'default' => 10 ),
+					'skip' => array( 'required' => false, 'default' => 20 ),
+				)
 			) );
 			register_rest_route( $this->namespace, '/delete_autoloaded_option', array(
 				'methods' => 'POST',
@@ -118,6 +122,14 @@ class Meow_DBCLNR_Rest
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_custom_query_delete' ),
+			) );
+			register_rest_route( $this->namespace, '/entries', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_entries' ),
+				'args' => array(
+					'item' => array( 'required' => true ),
+				)
 			) );
 
 			// LOGS
@@ -284,11 +296,15 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_autoloaded_options() {
-		$data = $this->admin->get_autoloaded_options();
+	function rest_autoloaded_options( $request ) {
+		$limit = sanitize_text_field( $request->get_param('limit') );
+		$skip = sanitize_text_field( $request->get_param('skip') );
+		$total = $this->admin->get_autoloaded_options_count();
+		$data = $this->admin->get_autoloaded_options( $skip, $limit );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
+			'total' => $total,
 		], 200 );
 	}
 
@@ -352,6 +368,32 @@ class Meow_DBCLNR_Rest
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $this->core->get_entry_count( $post_type, $post_status, $age_threshold ),
+		], 200 );
+	}
+
+	function rest_entries( $request ) {
+		$item = sanitize_text_field( $request->get_param('item') );
+		if ( !$item ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing item parameters.' ], 400 );
+		}
+		$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+		$age_threshold = $age_threshold === 'none' ? 0 : $age_threshold;
+		if ( array_key_exists( $item, Meow_DBCLNR_Queries::$GET ) ) {
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$GET[$item]}($age_threshold),
+			], 200 );
+		}
+		$post_type = null;
+		$post_status = null;
+		$param = $this->get_item_param($item);
+		if ( !$param ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'This item does not exists.' ], 400 );
+		}
+		${$param['var']} = $param['value'];
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->core->get_entries( $post_type, $post_status, $age_threshold ),
 		], 200 );
 	}
 

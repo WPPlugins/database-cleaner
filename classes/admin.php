@@ -69,6 +69,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_aga_threshold' => '7 days',
 			'dbclnr_custom_queries' => [],
 			'dbclnr_bulk_batch_size' => 100,
+			'dbclnr_autoloaded_options_limit' => 10,
 		];
 
 		// Clean Style Options for All Items
@@ -146,16 +147,26 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $results;
 	}
 
-	function get_autoloaded_options() {
+	function get_autoloaded_options($skip, $limit) {
 		global $wpdb;
-		$result = $wpdb->get_results("
-			SELECT option_name, length(option_value) AS option_value_length
-			FROM $wpdb->options
-			WHERE autoload = 'yes'
-			ORDER BY option_value_length DESC
-		", ARRAY_A );
+		$result = $wpdb->get_results(
+			$wpdb->prepare("SELECT option_name, length(option_value) AS option_value_length
+				FROM $wpdb->options
+				WHERE autoload = 'yes'
+				ORDER BY option_value_length DESC
+				LIMIT %d, %d", $skip, $limit
+			), ARRAY_A);
 
 		return $result;
+	}
+
+	function get_autoloaded_options_count() {
+		global $wpdb;
+		return (int)$wpdb->get_var("
+			SELECT COUNT(option_name)
+			FROM $wpdb->options
+			WHERE autoload = 'yes'
+		");
 	}
 
 	function delete_autoloaded_option( $option_name ) {

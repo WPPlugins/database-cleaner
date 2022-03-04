@@ -3,9 +3,9 @@ Contributors: TigrouMeow
 Tags: database, db, clean, cleaner, optimize, table, orphan, draft
 Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
-Tested up to: 5.9
+Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 
 Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
 
@@ -34,10 +34,16 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 
 == Changelog ==
 
+= 0.1.3 (2022/03/04)
+* Add: A way to look into the data which is going to be removed.
+* Add: More ways to delete in bulk.
+* Fix: A few UI bugs related to refreshing.
+* Update: The UI is always evolving! Better and better! (and we are not done)
+* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
+
 = 0.1.2 (2022/02/21) =
 * Update: Better buffered deletions.
 * Update: Dynamicity of the UI has improved a lot.
-* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
 
 = 0.1.1 (2022/02/15) =
 * Add: Finally, support for big installs, with buffered deletions!
