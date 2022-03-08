@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.1.6
+Stable tag: 0.2.0
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -44,7 +44,7 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.1.6 (2022/03/08) =
+= 0.2.0 (2022/03/08) =
 * Add: Support for "Used By" for WordPress Core, WooCommerce, and the whole system behind it (actions, filters).
 * Update: Better SQL queries.
 * Update: Better UI.
