@@ -79,7 +79,13 @@ class Meow_DBCLNR_Rest
 				'args' => array(
 					'limit' => array( 'required' => false, 'default' => 10 ),
 					'skip' => array( 'required' => false, 'default' => 20 ),
+					'filterBy' => array( 'required' => false, 'default' => 'all' ),
 				)
+			) );
+			register_rest_route( $this->namespace, '/autoloaded_options_count', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_autoloaded_options_count' ),
 			) );
 			register_rest_route( $this->namespace, '/delete_autoloaded_option', array(
 				'methods' => 'POST',
@@ -299,12 +305,20 @@ class Meow_DBCLNR_Rest
 	function rest_autoloaded_options( $request ) {
 		$limit = sanitize_text_field( $request->get_param('limit') );
 		$skip = sanitize_text_field( $request->get_param('skip') );
-		$total = $this->admin->get_autoloaded_options_count();
-		$data = $this->admin->get_autoloaded_options( $skip, $limit );
+		$filter_by = sanitize_text_field( $request->get_param('filterBy') );
+		$data = $this->admin->get_autoloaded_options( $skip, $limit, $filter_by );
+		$data = $this->add_option_info( $data );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
-			'total' => $total,
+		], 200 );
+	}
+
+	function rest_autoloaded_options_count() {
+		$data = $this->admin->get_autoloaded_options_count();
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
 		], 200 );
 	}
 
@@ -629,6 +643,16 @@ class Meow_DBCLNR_Rest
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
 				'info' => apply_filters( 'dbclnr_check_post_type_info', $item['name'], null )
+			] );
+		}
+		return $data;
+	}
+
+	protected function add_option_info ( $list ) {
+		$data = array();
+		foreach ( $list as $item ) {
+			$data[] = array_merge( $item, [
+				'info' => apply_filters( 'dbclnr_check_option_info', $item['option_name'], null )
 			] );
 		}
 		return $data;

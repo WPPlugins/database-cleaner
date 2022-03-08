@@ -19,6 +19,11 @@ class Meow_DBCLNR_Core
 		new Meow_DBCLNR_Support( $this );
 		$this->log_dir_path = DBCLNR_PATH . '/logs/';
 		$this->log_file_path = DBCLNR_PATH . '/logs/' . $this->log_file;
+
+		// Advanced core
+		if ( class_exists( 'MeowPro_DBCLNR_Core' ) ) {
+			new MeowPro_DBCLNR_Core( $this );
+		}
 	}
 
 	function init() {

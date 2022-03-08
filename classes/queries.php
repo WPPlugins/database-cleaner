@@ -192,10 +192,10 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		return $wpdb->get_var(
 			"
-			SELECT COUNT(tr.object_id)
+			SELECT COUNT(tr.term_taxonomy_id)
 			FROM $wpdb->term_relationships tr
-			LEFT JOIN $wpdb->posts p ON tr.object_id = p.ID
-			WHERE p.ID IS NULL;
+			LEFT JOIN $wpdb->term_taxonomy p ON tr.term_taxonomy_id = p.term_taxonomy_id
+			WHERE p.term_taxonomy_id IS NULL;
 			"
 		);
 	}
@@ -469,8 +469,8 @@ class Meow_DBCLNR_Queries
 			"
 			SELECT tr.*
 			FROM $wpdb->term_relationships tr
-			LEFT JOIN $wpdb->posts p ON tr.object_id = p.ID
-			WHERE p.ID IS NULL
+			LEFT JOIN $wpdb->term_taxonomy p ON tr.term_taxonomy_id = p.term_taxonomy_id
+			WHERE p.term_taxonomy_id IS NULL
 			LIMIT 0, %d
 			",
 			self::$GET_LIMIT
@@ -634,28 +634,15 @@ class Meow_DBCLNR_Queries
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
-		$ids = $wpdb->get_col( $wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT ID
+			DELETE
 			FROM   $wpdb->posts
 			WHERE  post_modified < %s
 			AND post_type = 'revision'
 			LIMIT %d
 			",
 			$week_ago->format('Y-m-d H:i:s'), $limit
-		) );
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE t1
-			FROM $wpdb->posts t1
-			WHERE t1.ID IN ( $placeholder )
-			",
-			$ids
 		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
@@ -668,9 +655,9 @@ class Meow_DBCLNR_Queries
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT ID
+			DELETE
 			FROM   $wpdb->posts
 			WHERE  post_modified < %s
 			AND post_status = 'auto-draft'
@@ -678,19 +665,6 @@ class Meow_DBCLNR_Queries
 			",
 			$week_ago->format('Y-m-d H:i:s'), $limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE t1
-			FROM $wpdb->posts t1
-			WHERE t1.ID IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
 		}
@@ -702,9 +676,9 @@ class Meow_DBCLNR_Queries
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT ID
+			DELETE
 			FROM   $wpdb->posts
 			WHERE  post_modified < %s
 			AND post_status = 'trash'
@@ -712,19 +686,6 @@ class Meow_DBCLNR_Queries
 			",
 			$week_ago->format('Y-m-d H:i:s'), $limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE t1
-			FROM $wpdb->posts t1
-			WHERE t1.ID IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the post. : ' . $wpdb->last_error);
 		}
@@ -735,29 +696,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT pm.meta_id
+			DELETE
 			FROM $wpdb->postmeta pm
-			LEFT JOIN $wpdb->posts wp ON wp.ID = pm.post_id
-			WHERE wp.ID IS NULL
-			LIMIT %d
+			WHERE pm.meta_id IN (
+				SELECT *
+				FROM (
+					SELECT t.meta_id
+					FROM $wpdb->postmeta t
+					LEFT JOIN $wpdb->posts wp ON wp.ID = t.post_id
+					WHERE wp.ID IS NULL
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE pm
-			FROM $wpdb->postmeta pm
-			WHERE pm.meta_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the orphaned post meta. : ' . $wpdb->last_error);
 		}
@@ -768,31 +723,25 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT t1.meta_id
-			FROM $wpdb->postmeta t1
-			INNER JOIN $wpdb->postmeta t2
-			WHERE  t1.meta_id < t2.meta_id
-			AND  t1.meta_key = t2.meta_key
-			AND t1.post_id = t2.post_id
-			LIMIT %d
+			DELETE
+			FROM $wpdb->postmeta pm
+			WHERE pm.meta_id IN (
+				SELECT *
+				FROM (
+					SELECT t1.meta_id
+					FROM $wpdb->postmeta t1
+					INNER JOIN $wpdb->postmeta t2
+					WHERE  t1.meta_id < t2.meta_id
+					AND  t1.meta_key = t2.meta_key
+					AND t1.post_id = t2.post_id
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE pm
-			FROM $wpdb->postmeta pm
-			WHERE pm.meta_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the duplicated post meta. : ' . $wpdb->last_error);
 		}
@@ -809,17 +758,9 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE pm
-			FROM $wpdb->postmeta pm
-			WHERE pm.meta_id IN (
-				SELECT *
-				FROM (
-					SELECT pm2.meta_id
-					FROM $wpdb->postmeta pm2
-					WHERE pm.meta_key LIKE '_oembed_%'
-					LIMIT %d
-				) x
-			)
+			DELETE FROM $wpdb->postmeta pm
+			WHERE pm.meta_key LIKE '_oembed_%'
+			LIMIT %d
 			",
 			$limit
 		) );
@@ -833,29 +774,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT tm.meta_id
+			DELETE
 			FROM $wpdb->termmeta tm
-			LEFT JOIN $wpdb->terms t on t.term_id = tm.term_id
-			WHERE t.term_id IS NULL
-			LIMIT %d
+			WHERE tm.meta_id IN (
+				SELECT *
+				FROM (
+					SELECT t1.meta_id
+					FROM $wpdb->termmeta t1
+					LEFT JOIN $wpdb->terms t2 on t2.term_id = t1.term_id
+					WHERE t2.term_id IS NULL
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE tm
-			FROM $wpdb->termmeta tm
-			WHERE tm.meta_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the orphaned term meta. : ' . $wpdb->last_error);
 		}
@@ -874,15 +809,18 @@ class Meow_DBCLNR_Queries
 			"
 			DELETE tm1
 			FROM $wpdb->termmeta tm1
-			WHERE tm1.meta_id NOT IN(
+			WHERE tm1.meta_id IN(
 				SELECT *
 				FROM (
-					SELECT MAX(tm2.meta_id)
-					FROM $wpdb->termmeta tm2
-					GROUP BY tm2.term_id, tm2.meta_key
+					SELECT t1.meta_id
+					FROM $wpdb->termmeta t1
+					INNER JOIN $wpdb->termmeta t2
+					WHERE  t1.meta_id < t2.meta_id
+					AND  t1.meta_key = t2.meta_key
+					AND t1.term_id = t2.term_id
+					LIMIT %d
 				) x
 			)
-			LIMIT %d
 			",
 			$limit
 		) );
@@ -896,28 +834,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col( $wpdb->prepare(
-			"
-			SELECT tr.object_id
-			FROM $wpdb->term_relationships tr
-			LEFT JOIN $wpdb->posts p ON tr.object_id = p.ID
-			WHERE p.ID IS NULL
-			LIMIT %d
-			",
-			$limit
-		) );
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE tr
+			DELETE
 			FROM $wpdb->term_relationships tr
-			WHERE tr.object_id IN ( $placeholder )
+			WHERE tr.object_id IN (
+				SELECT *
+				FROM (
+					SELECT t.object_id
+					FROM $wpdb->term_relationships t
+					LEFT JOIN $wpdb->term_taxonomy p ON t.term_taxonomy_id = p.term_taxonomy_id
+					WHERE p.term_taxonomy_id IS NULL
+					LIMIT %d
+				) x
+			)
+
 			",
-			$ids
+			$limit
 		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the orphaned term relationship. : ' . $wpdb->last_error);
@@ -929,29 +862,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT t.term_id
+			DELETE
 			FROM $wpdb->terms t
-			LEFT JOIN $wpdb->term_taxonomy tt ON tt.term_id = t.term_id
-			WHERE tt.term_taxonomy_id IS NULL
-			LIMIT %d
+			WHERE t.term_id IN (
+				SELECT *
+				FROM (
+					SELECT t1.term_id
+					FROM $wpdb->terms t1
+					LEFT JOIN $wpdb->term_taxonomy tt ON tt.term_id = t1.term_id
+					WHERE tt.term_taxonomy_id IS NULL
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE t
-			FROM $wpdb->terms t
-			WHERE t.term_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the unused terms. : ' . $wpdb->last_error);
 		}
@@ -962,29 +889,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT um.umeta_id
+			DELETE
 			FROM $wpdb->usermeta um
-			LEFT JOIN $wpdb->users u ON u.ID = um.user_id
-			WHERE u.ID IS NULL
-			LIMIT %d
+			WHERE um.umeta_id IN (
+				SELECT *
+				FROM (
+					SELECT t.umeta_id
+					FROM $wpdb->usermeta t
+					LEFT JOIN $wpdb->users u ON u.ID = t.user_id
+					WHERE u.ID IS NULL
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE um
-			FROM $wpdb->usermeta um
-			WHERE um.umeta_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the orphaned user meta. : ' . $wpdb->last_error);
 		}
@@ -1091,29 +1012,23 @@ class Meow_DBCLNR_Queries
 	{
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
-		$ids = $wpdb->get_col($wpdb->prepare(
+		$result = $wpdb->query( $wpdb->prepare(
 			"
-			SELECT cm.meta_id
+			DELETE
 			FROM $wpdb->commentmeta cm
-			LEFT JOIN $wpdb->comments c ON c.comment_ID = cm.comment_id
-			WHERE c.comment_ID IS NULL
-			LIMIT %d
+			WHERE cm.meta_id IN (
+				SELECT *
+				FROM (
+					SELECT t.meta_id
+					FROM $wpdb->commentmeta t
+					LEFT JOIN $wpdb->comments c ON c.comment_ID = t.comment_id
+					WHERE c.comment_ID IS NULL
+					LIMIT %d
+				) x
+			)
 			",
 			$limit
 		));
-		if ( count($ids) === 0 ) {
-			return 0;
-		}
-
-		$placeholder = implode( ', ', array_fill( 0, count( $ids ), '%s' ) );
-		$result = $wpdb->query( $wpdb->prepare(
-			"
-			DELETE cm
-			FROM $wpdb->commentmeta cm
-			WHERE cm.meta_id IN ( $placeholder )
-			",
-			$ids
-		) );
 		if ($result === false) {
 			throw new Error('Failed to delete the orphaned comments meta. : ' . $wpdb->last_error);
 		}

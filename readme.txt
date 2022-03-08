@@ -5,21 +5,31 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 
-Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
+Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
 == Description ==
 
-Clean your WordPress database easily, where it needs the most! This plugin also handles huge database by removing data in small batches.
+Clean your database for real, whatever its size is, while focusing on what can make it faster. An user-friendly UI will help you to make everything perfect. If there are too many issues to delete, it will use asynchronous requests to avoid timeouts. You will more information here: [Database Cleaner on Meow Apps](https://meowapps.com/database-cleaner/).
 
-=== IMPORTANT ===
+== Features ==
 
-This plugin does its best to remain safe, but... do not use this plugin if you don't have a recent backup, or if you don't understand what it does! This plugin does its best to help you. Learn how to use it and you will get awesome results :)
+There are others database cleaners on the market, but since I felt like there were rather incomplete and old, based on my experiences with modern UIs and ways of coding plugins, I had to create this new one. Here are the current features:
 
-=== BETA VERSION ===
+- **The Clean DB Button**. It will clean everything you set on Auto in Database Cleaner. That will make your life easier, once everything is set up.
+- **Clean the Usual Items**: Revisions, drafts, trash, useless metas, useless comments, useless users, transients, etc. If I missed something, let me know: I can add support for new items right away.
+- **Clean your Post Types**. List your post types, and help you getting rid of data in unimportant post types such as the ones used for temporary data such as logs. Those slow down your WordPress more than anything else!
+- **Clean your Tables**. Display all your tables, their sizes, and help you getting rid of the useless ones.
+- **Clean your Options**. Display all your options, their sizes, and help you getting rid of the useless ones. You can also set your options as being not autoloaded.
 
-Please be kind to use, we just released this plugin :) We would like your feedback and make sure it works well for everyone. This plugin will focus on being fast and work on databases which are not handled by other plugins (which is also why this plugin was created at the first place). It will be tested regularly on huge installs in order to be optimized and its process improved. The UI will change a lot, will be simplified for common operations, while more complex features and options will be added on the side.
+***For Post Types, Tables and Options, Database Cleaner has its own references in order to tell you by which plugins or themes they are use. For full support of this, you will need the Pro Version.***
+
+**IMPORTANT:** Please prepare a backup of your database before using this plugin! Better be safe than sorry :)
+
+== Why this plugin? ==
+
+There are other similar cleaners on the market. I used them, but I always felt they were imperfect, with old UI, somehow frozen in time. There were also missing Post Types support, but I could handle this manually. At the end of 2021, I had issues with my databases (which were too big) and all those plugins simply failed; this was the last straw: I started to develop a fresh and new database cleaner plugin, with a PHP 7 base, modern concepts, and build to actually speed-up WordPress. I am now resolved to make it work for everyone, adding all the features you absolutely need.  
 
 == Installation ==
 
@@ -34,12 +44,17 @@ Please be kind to use, we just released this plugin :) We would like your feedba
 
 == Changelog ==
 
-= 0.1.5 (2022/03/04)
+= 0.1.6 (2022/03/08) =
+* Add: Support for "Used By" for WordPress Core, WooCommerce, and the whole system behind it (actions, filters).
+* Update: Better SQL queries.
+* Update: Better UI.
+* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
+
+= 0.1.5 (2022/03/04) =
 * Add: A way to look into the data which is going to be removed.
 * Add: More ways to delete in bulk.
 * Fix: A few UI bugs related to refreshing.
 * Update: The UI is always evolving! Better and better! (and we are not done)
-* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
 
 = 0.1.2 (2022/02/21) =
 * Update: Better buffered deletions.

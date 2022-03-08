@@ -13,11 +13,12 @@ class Meow_DBCLNR_Support
     'terms', 'termmeta', 'term_relationships', 'term_taxonomy',
     'usermeta', 'users', 'commentmeta', 'comments', 'links', 'options' ];
   static public $core_post_types = [ 'attachment', 'page', 'post', 'revision', 'custom_css',
-    'nav_menu_item', 'oembed_cache', 'wp_block', 'customize_changeset' ];
+    'nav_menu_item', 'oembed_cache', 'wp_block', 'customize_changeset', 'wp_global_styles' ];
 
   private $support_loaded = false;
   private $table_to_plugin = null;
   private $post_type_to_plugin = null;
+  private $option_to_plugin = null;
 
 	public function __construct( $core ) {
     global $wpdb;
@@ -25,13 +26,19 @@ class Meow_DBCLNR_Support
     $this->prefix = $wpdb->prefix;
     add_filter( 'dbclnr_check_table_info', array( $this, 'check_table_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
+		add_filter( 'dbclnr_check_option_info', array( $this, 'check_option_info' ), 10, 1 );
 	}
+
+  function load_support_db() {
+    if ( !$this->support_loaded ) {
+      $this->support_loaded = new Meow_DBCLNR_Support_Core();
+      do_action( 'dbclnr_support_db_loaded' );
+    }
+  }
 
   function get_table_to_plugin() {
     if ( $this->table_to_plugin === null ) {
-      if ( !$this->support_loaded ) {
-        $this->support_loaded = new Meow_DBCLNR_Support_Core();
-      }
+      $this->load_support_db();
       $this->table_to_plugin = apply_filters( 'dbclnr_table_to_plugin', [] );
     }
     return $this->table_to_plugin;
@@ -39,35 +46,49 @@ class Meow_DBCLNR_Support
 
   function get_post_type_to_plugin() {
     if ( $this->post_type_to_plugin === null ) {
-      if ( !$this->support_loaded ) {
-        $this->support_loaded = new Meow_DBCLNR_Support_Core();
-      }
+      $this->load_support_db();
       $this->post_type_to_plugin = apply_filters( 'dbclnr_post_type_to_plugin', [] );
     }
     return $this->post_type_to_plugin;
+  }
+
+  function get_option_to_plugin() {
+    if ( $this->option_to_plugin === null ) {
+      $this->load_support_db();
+      $this->option_to_plugin = apply_filters( 'dbclnr_option_to_plugin', [] );
+    }
+    return $this->option_to_plugin;
   }
 
   function get_active_plugins_list() {
     if ( $this->active_plugins === null ) {
       $this->active_plugins = (array)get_option( 'active_plugins', [] );
       foreach ( $this->active_plugins as &$plugin ) {
-        $plugin = dirname( $plugin );
+        $plugin = str_replace( '-pro', '', dirname( $plugin ) );
       }
     }
     return $this->active_plugins;
   }
 
-  function check_support( $item_name, $support_table ) {
+  function check_support( $item_name, $support_table, $kind = 'table' ) {
     if ( array_key_exists( $item_name, $support_table ) ) {
-      $plugin = $support_table[$item_name];
-      foreach ( $plugin['slugs'] as $slug ) {
-        if ( in_array( $slug, $this->get_active_plugins_list() ) ) {
-          return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+      $plugins = $support_table[$item_name];
+      if ( $plugins === 'WP' ) {
+        return [ 'status' => 'ok', 'message' => "WordPress" ];
+      }
+      $main_plugin = null;
+      foreach ( $plugins as $plugin ) {
+        $main_plugin = ( empty( $main_plugin ) || isset( $plugin['native']) ) ? $plugin : $main_plugin;
+        foreach ( $plugin['slugs'] as $slug ) {
+          if ( $this->get_active_plugins_list() ) {
+            return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+          }
         }
       }
-      return [ 'status' => 'warn', 'message' => "{$plugin['plugin']}" ];
+      return [ 'status' => 'warn', 'message' => "{$main_plugin['plugin']}" ];
     }
-    return [ 'status' => 'info', 'message' => "" ];
+    return apply_filters( "dbclnr_check_support_for_{$kind}", [ 'status' => 'info', 'message' => "" ],
+      $item_name, $this->get_active_plugins_list() );
   }
 
   function check_table_info( $table_name )
@@ -76,16 +97,23 @@ class Meow_DBCLNR_Support
     if ( strpos( $table_name, $this->prefix ) === 0 ) {
       $table_name = substr( $table_name, strlen( $this->prefix ) );
     }
-    if ( in_array( $table_name, self::$core_tables ) ) {
-      return [ 'status' => 'ok', 'message' => "WordPress" ];
-    }
-    return $this->check_support( $table_name, $this->get_table_to_plugin() );
+    // if ( in_array( $table_name, self::$core_tables ) ) {
+    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
+    // }
+    return $this->check_support( $table_name, $this->get_table_to_plugin(), 'table' );
 	}
 
 	function check_post_type_info( $post_type ) {
-		if ( in_array( $post_type, self::$core_post_types ) ) {
-      return [ 'status' => 'ok', 'message' => "WordPress" ];
-    }
-    return $this->check_support( $post_type, $this->get_post_type_to_plugin() );
+		// if ( in_array( $post_type, self::$core_post_types ) ) {
+    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
+    // }
+    return $this->check_support( $post_type, $this->get_post_type_to_plugin(), 'post_type' );
+	}
+
+  function check_option_info( $option ) {
+		// if ( in_array( $post_type, self::$core_post_types ) ) {
+    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
+    // }
+    return $this->check_support( $option, $this->get_option_to_plugin(), 'option' );
 	}
 }
