@@ -76,16 +76,6 @@ class Meow_DBCLNR_Rest
 				'methods' => 'GET',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_autoloaded_options' ),
-				'args' => array(
-					'limit' => array( 'required' => false, 'default' => 10 ),
-					'skip' => array( 'required' => false, 'default' => 20 ),
-					'filterBy' => array( 'required' => false, 'default' => 'all' ),
-				)
-			) );
-			register_rest_route( $this->namespace, '/autoloaded_options_count', array(
-				'methods' => 'GET',
-				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_autoloaded_options_count' ),
 			) );
 			register_rest_route( $this->namespace, '/delete_autoloaded_option', array(
 				'methods' => 'POST',
@@ -115,6 +105,11 @@ class Meow_DBCLNR_Rest
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_delete_tables' ),
+			) );
+			register_rest_route( $this->namespace, '/optimize_tables', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_optimize_tables' ),
 			) );
 			register_rest_route( $this->namespace, '/custom_query_count', array(
 				'methods' => 'GET',
@@ -302,20 +297,9 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_autoloaded_options( $request ) {
-		$limit = sanitize_text_field( $request->get_param('limit') );
-		$skip = sanitize_text_field( $request->get_param('skip') );
-		$filter_by = sanitize_text_field( $request->get_param('filterBy') );
-		$data = $this->admin->get_autoloaded_options( $skip, $limit, $filter_by );
+	function rest_autoloaded_options() {
+		$data = $this->admin->get_autoloaded_options();
 		$data = $this->add_option_info( $data );
-		return new WP_REST_Response( [
-			'success' => true,
-			'data' => $data,
-		], 200 );
-	}
-
-	function rest_autoloaded_options_count() {
-		$data = $this->admin->get_autoloaded_options_count();
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -498,6 +482,44 @@ class Meow_DBCLNR_Rest
 					'success' => false,
 					'data' => $failed,
 					'message' => 'Some tables could not be deleted : ' . implode(',', $failed) . ' (logged the detail in PHP Error Logs.)'
+				], 200 );
+			}
+			return new WP_REST_Response( [
+				'success' => true,
+			], 200 );
+		} catch ( Exception $e ) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+			], 500 );
+		}
+	}
+
+	function rest_optimize_tables( $request ) {
+		$params = $request->get_json_params();
+		$tables = isset( $params['tables'] ) ? $params['tables'] : null;
+		if ( !$tables ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing tables parameters.' ], 400 );
+		}
+		$invalid_tables = [];
+		foreach ( $tables as $table ) {
+			if ( !$this->admin->valid_table_name( $table ) ) {
+				$invalid_tables[] = $table;
+			}
+		}
+		if ( count( $invalid_tables ) > 0 ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Cannot optimize tables : ' . implode(',', $invalid_tables),
+			], 400 );
+		}
+		try {
+			$result = $this->admin->optimize_tables( $tables );
+			if ($result === false) {
+				return new WP_REST_Response( [
+					'success' => false,
+					'data' => $tables,
+					'message' => 'Could not be optimized (logged the detail in PHP Error Logs.)'
 				], 200 );
 			}
 			return new WP_REST_Response( [

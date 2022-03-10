@@ -147,34 +147,17 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $results;
 	}
 
-	function get_autoloaded_options( $skip, $limit, $autoload ) {
+	function get_autoloaded_options() {
 		global $wpdb;
 		$where = "WHERE option_name NOT LIKE '_transient_%' AND option_name NOT LIKE '_site_transient_%' ";
-		$where .= $autoload === 'all' ? '' : $wpdb->prepare( "AND autoload = '%s'", $autoload );
-		$result = $wpdb->get_results(
-			$wpdb->prepare("SELECT option_name, length(option_value) AS option_value_length, autoload
+		$result = $wpdb->get_results( "
+				SELECT option_name, length(option_value) AS option_value_length, autoload
 				FROM $wpdb->options
 				$where
 				ORDER BY option_value_length DESC
-				LIMIT %d, %d", $skip, $limit
-			), ARRAY_A);
+				", ARRAY_A);
 
 		return $result;
-	}
-
-	function get_autoloaded_options_count() {
-		global $wpdb;
-		$autoload_options = [ 'all', 'yes', 'no' ];
-		$total = [];
-		foreach ( $autoload_options as $autoload ) {
-			$where = "WHERE option_name NOT LIKE '_transient_%' AND option_name NOT LIKE '_site_transient_%'";
-			$where .= $autoload === 'all' ? '' : $wpdb->prepare( "AND autoload = '%s'", $autoload );
-			$total[ $autoload ] = (int)$wpdb->get_var("SELECT COUNT(option_name)
-				FROM $wpdb->options
-				$where
-			");
-		}
-		return $total;
 	}
 
 	function delete_autoloaded_option( $option_name ) {
@@ -205,6 +188,16 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function delete_table( $table_name ) {
 		global $wpdb;
 		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`;" );
+		if ($result === false) {
+			error_log('PHP Exception: ' . $wpdb->last_error);
+		}
+		return $result;
+	}
+
+	function optimize_tables( $table_names ) {
+		global $wpdb;
+		$tables = implode(', ', $table_names);
+		$result = $wpdb->query( "OPTIMIZE TABLE `{$tables}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}
