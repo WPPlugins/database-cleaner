@@ -636,9 +636,8 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM   $wpdb->posts
-			WHERE  post_modified < %s
+			DELETE FROM $wpdb->posts
+			WHERE post_modified < %s
 			AND post_type = 'revision'
 			LIMIT %d
 			",
@@ -657,9 +656,8 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM   $wpdb->posts
-			WHERE  post_modified < %s
+			DELETE FROM $wpdb->posts
+			WHERE post_modified < %s
 			AND post_status = 'auto-draft'
 			LIMIT %d
 			",
@@ -678,9 +676,8 @@ class Meow_DBCLNR_Queries
 		global $wpdb;
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM   $wpdb->posts
-			WHERE  post_modified < %s
+			DELETE FROM $wpdb->posts
+			WHERE post_modified < %s
 			AND post_status = 'trash'
 			LIMIT %d
 			",
@@ -698,9 +695,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->postmeta pm
-			WHERE pm.meta_id IN (
+			DELETE FROM $wpdb->postmeta
+			WHERE meta_id IN (
 				SELECT *
 				FROM (
 					SELECT t.meta_id
@@ -725,16 +721,15 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->postmeta pm
-			WHERE pm.meta_id IN (
+			DELETE FROM $wpdb->postmeta
+			WHERE meta_id IN (
 				SELECT *
 				FROM (
 					SELECT t1.meta_id
 					FROM $wpdb->postmeta t1
 					INNER JOIN $wpdb->postmeta t2
-					WHERE  t1.meta_id < t2.meta_id
-					AND  t1.meta_key = t2.meta_key
+					WHERE t1.meta_id < t2.meta_id
+					AND t1.meta_key = t2.meta_key
 					AND t1.post_id = t2.post_id
 					LIMIT %d
 				) x
@@ -758,8 +753,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE FROM $wpdb->postmeta pm
-			WHERE pm.meta_key LIKE '_oembed_%'
+			DELETE FROM $wpdb->postmeta
+			WHERE meta_key LIKE '_oembed_%'
 			LIMIT %d
 			",
 			$limit
@@ -776,9 +771,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->termmeta tm
-			WHERE tm.meta_id IN (
+			DELETE FROM $wpdb->termmeta
+			WHERE meta_id IN (
 				SELECT *
 				FROM (
 					SELECT t1.meta_id
@@ -807,9 +801,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE tm1
-			FROM $wpdb->termmeta tm1
-			WHERE tm1.meta_id IN(
+			DELETE FROM $wpdb->termmeta
+			WHERE meta_id IN(
 				SELECT *
 				FROM (
 					SELECT t1.meta_id
@@ -836,9 +829,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->term_relationships tr
-			WHERE tr.object_id IN (
+			DELETE FROM $wpdb->term_relationships
+			WHERE object_id IN (
 				SELECT *
 				FROM (
 					SELECT t.object_id
@@ -864,9 +856,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->terms t
-			WHERE t.term_id IN (
+			DELETE FROM $wpdb->terms
+			WHERE term_id IN (
 				SELECT *
 				FROM (
 					SELECT t1.term_id
@@ -891,9 +882,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->usermeta um
-			WHERE um.umeta_id IN (
+			DELETE FROM $wpdb->usermeta
+			WHERE umeta_id IN (
 				SELECT *
 				FROM (
 					SELECT t.umeta_id
@@ -922,9 +912,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE um1
-			FROM $wpdb->usermeta um1
-			WHERE um1.umeta_id NOT IN(
+			DELETE FROM $wpdb->usermeta
+			WHERE umeta_id NOT IN(
 				SELECT *
 				FROM (
 					SELECT MAX(um2.umeta_id)
@@ -1014,9 +1003,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE
-			FROM $wpdb->commentmeta cm
-			WHERE cm.meta_id IN (
+			DELETE FROM $wpdb->commentmeta
+			WHERE meta_id IN (
 				SELECT *
 				FROM (
 					SELECT t.meta_id
@@ -1045,9 +1033,8 @@ class Meow_DBCLNR_Queries
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
 			"
-			DELETE cm1
-			FROM $wpdb->commentmeta cm1
-			WHERE cm1.meta_id NOT IN(
+			DELETE FROM $wpdb->commentmeta
+			WHERE meta_id NOT IN(
 				SELECT *
 				FROM (
 					SELECT MAX(cm2.meta_id)

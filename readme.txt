@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.2.2
+Stable tag: 0.2.4
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -44,7 +44,8 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.2.2 (2022/03/11) =
+= 0.2.4 (2022/03/11) =
+* Fix: Compatibility with MariaDB.
 * Add: Optimize for tables.
 * Update: Better UI for Options.
 * Update: UI enhancements.

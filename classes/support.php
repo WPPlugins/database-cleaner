@@ -71,6 +71,7 @@ class Meow_DBCLNR_Support
   }
 
   function check_support( $item_name, $support_table, $kind = 'table' ) {
+    $active_plugins = $this->get_active_plugins_list();
     if ( array_key_exists( $item_name, $support_table ) ) {
       $plugins = $support_table[$item_name];
       if ( $plugins === 'WP' ) {
@@ -79,16 +80,21 @@ class Meow_DBCLNR_Support
       $main_plugin = null;
       foreach ( $plugins as $plugin ) {
         $main_plugin = ( empty( $main_plugin ) || isset( $plugin['native']) ) ? $plugin : $main_plugin;
-        foreach ( $plugin['slugs'] as $slug ) {
-          if ( $this->get_active_plugins_list() ) {
-            return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+        if ( is_array( $plugin ) ) {
+          foreach ( $plugin['slugs'] as $slug ) {
+            if ( in_array( $slug, $active_plugins ) ) {
+              return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+            }
           }
+        }
+        else {
+          error_log( 'Database Cleaner: Plugin support was badly set up (' . $plugin . ')' );
         }
       }
       return [ 'status' => 'warn', 'message' => "{$main_plugin['plugin']}" ];
     }
     return apply_filters( "dbclnr_check_support_for_{$kind}", [ 'status' => 'info', 'message' => "" ],
-      $item_name, $this->get_active_plugins_list() );
+      $item_name, $active_plugins );
   }
 
   function check_table_info( $table_name )
