@@ -70,6 +70,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_custom_queries' => [],
 			'dbclnr_bulk_batch_size' => 100,
 			'dbclnr_autoloaded_options_limit' => 10,
+			'dbclnr_db_sizes' => [],
 		];
 
 		// Clean Style Options for All Items
@@ -93,6 +94,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		}
 		foreach ( Meow_DBCLNR_Support::$core_post_types as $post_type ) {
 			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'never';
+		}
+
+		// Set Db sizes default value
+		if (!count($options['dbclnr_db_sizes'])) {
+			$this->update_db_sizes( $this->get_total_db_sizes() );
 		}
 
 		return $options;
@@ -132,6 +138,16 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			$item['percent'] = floor( ( $item['size'] * 100 / $total ) * 100 ) / 100;
 		}
 		return $results;
+	}
+
+	function get_total_db_sizes() {
+		$db_sizes = $this->get_db_sizes();
+		$total = 0.0;
+		foreach ( $db_sizes as $item ) {
+			$total += $item['size'];
+		}
+		$total_size = round($total * 100) / 100;
+		return $total_size;
 	}
 
 	function get_db_tables() {
@@ -194,10 +210,9 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
-	function optimize_tables( $table_names ) {
+	function optimize_table( $table_name ) {
 		global $wpdb;
-		$tables = implode(', ', $table_names);
-		$result = $wpdb->query( "OPTIMIZE TABLE `{$tables}`;" );
+		$result = $wpdb->query( "OPTIMIZE TABLE `{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}
@@ -226,6 +241,37 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function valid_table_name( $table_name ) {
 		$tables = array_column( $this->get_db_tables(), 'table' );
 		return in_array( $table_name, $tables, true );
+	}
+
+	function valid_deletable_table_name( $table_name ) {
+		$data = apply_filters( 'dbclnr_check_table_info', $table_name, null );
+		return strtolower($data['message']) !== 'wordpress';
+	}
+
+	function valid_deletable_option_name( $option_name ) {
+		$data = apply_filters( 'dbclnr_check_option_info', $option_name, null );
+		return strtolower($data['message']) !== 'wordpress';
+	}
+
+	function update_db_sizes( $db_sizes ) {
+		$option_db_sizes = get_option( 'dbclnr_db_sizes', [] );
+		$new_data = [ 'date' => date_i18n("Y-m-d H:i:s"), 'size' => $db_sizes ];
+		if ( !count( $option_db_sizes ) ) {
+			update_option( 'dbclnr_db_sizes', [ $new_data ] );
+			return;
+		}
+		$last = $option_db_sizes[ count( $option_db_sizes ) - 1 ];
+		if ( $last['size'] === $db_sizes ) {
+			$i = count( $option_db_sizes ) - 1;
+			$option_db_sizes[ $i ] = $new_data;
+		} else {
+			array_push( $option_db_sizes, $new_data );
+		}
+
+		if ( count( $option_db_sizes ) > 50 ) {
+			array_shift( $option_db_sizes );
+		}
+		update_option( 'dbclnr_db_sizes', $option_db_sizes );
 	}
 }
 

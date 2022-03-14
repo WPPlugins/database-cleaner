@@ -16,6 +16,9 @@ class Meow_DBCLNR_Support_Core {
     add_filter( 'dbclnr_option_to_plugin', array( $this, 'core_option_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_option_to_plugin', array( $this, 'manual_option_to_plugin' ), 10, 1 );
 
+    add_filter( 'dbclnr_cron_to_plugin', array( $this, 'core_cron_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_cron_to_plugin', array( $this, 'manual_cron_to_plugin' ), 10, 1 );
+
     add_filter( 'dbclnr_check_support_for_option', array( $this, 'check_support_for_option' ), 10, 3 );
 	}
 
@@ -53,23 +56,6 @@ class Meow_DBCLNR_Support_Core {
     return $tables;
   }
 
-  function auto_table_to_plugin( $tables ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/auto_tables.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
-        list( $plugin, $table, $slugs ) = explode( '|', $line, 3 );
-        if ( isset( $tables[$table] ) && $tables[$table] === 'WP' ) { continue; }
-        $slugs_arr = explode( ',', $slugs, 8 );
-        foreach ( $slugs_arr as $slug ) {
-          $tables[$table] = isset( $tables[$table] ) ? $tables[$table] : [];
-          $tables[$table][] = [ 'plugin' => $plugin, 'slugs' => [ $slug ] ];
-        }
-      }
-    }
-    return $tables;
-  }
-
   function core_post_type_to_plugin( $post_types ) {
     // That's not very optimized yet but for now that will be okay.
     $lines = file( dirname( __FILE__ ) . '/core_post_types.csv', FILE_IGNORE_NEW_LINES );
@@ -90,23 +76,6 @@ class Meow_DBCLNR_Support_Core {
         foreach ( $slugs_arr as $slug ) {
           $post_types[$post_type] = isset( $post_types[$post_type] ) ? $post_types[$post_type] : [];
           $post_types[$post_type][] = [ 'plugin' => $plugin, 'slugs' => [ $slug ], 'native' => true ];
-        }
-      }
-    }
-    return $post_types;
-  }
-
-  function auto_post_type_to_plugin( $post_types ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/auto_post_types.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
-        list( $plugin, $post_type, $slugs ) = explode( '|', $line, 3 );
-        if ( isset( $post_types[$post_type] ) && $post_types[$post_type] === 'WP' ) { continue; }
-        $slugs_arr = explode( ',', $slugs, 8 );
-        foreach ( $slugs_arr as $slug ) {
-          $post_types[$post_type] = isset( $post_types[$post_type] ) ? $post_types[$post_type] : [];
-          $post_types[$post_type][] = [ 'plugin' => $plugin, 'slugs' => [ $slug ] ];
         }
       }
     }
@@ -139,26 +108,33 @@ class Meow_DBCLNR_Support_Core {
     return $options;
   }
 
-  function auto_option_to_plugin( $options ) {
+  function core_cron_to_plugin( $crons ) {
     // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/auto_options.csv', FILE_IGNORE_NEW_LINES );
+    $lines = file( dirname( __FILE__ ) . '/core_crons.csv', FILE_IGNORE_NEW_LINES );
+    foreach ( $lines as $line ) {
+      $crons[$line] = "WP";
+    }
+    return $crons;
+  }
+
+  function manual_cron_to_plugin( $crons ) {
+    // That's not very optimized yet but for now that will be okay.
+    $lines = file( dirname( __FILE__ ) . '/manual_crons.csv', FILE_IGNORE_NEW_LINES );
     foreach ( $lines as $line ) {
       if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
-        list( $plugin, $option, $slugs ) = explode( '|', $line, 3 );
-        if ( isset( $options[$option] ) && $options[$option] === 'WP' ) { continue; }
+        list( $plugin, $cron, $slugs ) = explode( '|', $line, 3 );
+        if ( isset( $crons[$cron] ) && $crons[$cron] === 'WP' ) { continue; }
         $slugs_arr = explode( ',', $slugs, 8 );
         foreach ( $slugs_arr as $slug ) {
-          $options[$option] = isset( $options[$option] ) ? $options[$option] : [];
-          $options[$option][] = [ 'plugin' => $plugin, 'slugs' => [ $slug ] ];
+          $crons[$cron] = isset( $crons[$cron] ) ? $crons[$cron] : [];
+          $crons[$cron][] = [ 'plugin' => $plugin, 'slugs' => [ $slug ], 'native' => true ];
         }
       }
     }
-    return $options;
+    return $crons;
   }
 
   function check_support_for_option( $status, $option, $active_plugins ) {
-
-    
 
     if ( substr( $option, 0, 11 ) !== "theme_mods_" ) {
       return $status;

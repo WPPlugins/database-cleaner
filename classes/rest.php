@@ -38,6 +38,11 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_features' ),
 				'callback' => array( $this, 'rest_reset_options' )
 			) );
+			register_rest_route( $this->namespace, '/total_db_size', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_total_db_size' )
+			) );
 			// Posts Tables
 			register_rest_route( $this->namespace, '/list_post_types', array(
 				'methods' => 'GET',
@@ -180,13 +185,15 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_log_db_size() {
-		$db_sizes = $this->admin->get_db_sizes();
-		$total = 0.0;
-		foreach ( $db_sizes as $item ) {
-			$total += $item['size'];
-		}
-		$total_size = round($total * 100) / 100;
+		$total_size = $this->admin->get_total_db_sizes();
+		$this->admin->update_db_sizes( $total_size );
 		$this->core->log("🏁 The total size of your database is {$total_size} MB.");
+		return new WP_REST_Response( [ 'success' => true ], 200 );
+	}
+
+	function rest_total_db_size() {
+		$total_size = $this->admin->get_total_db_sizes();
+		$this->admin->update_db_sizes( $total_size );
 		return new WP_REST_Response( [ 'success' => true ], 200 );
 	}
 
@@ -312,6 +319,10 @@ class Meow_DBCLNR_Rest
 		if ( !$option_name ) {
 			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing an option name parameter.' ], 400 );
 		}
+		if ( !$this->admin->valid_deletable_option_name( $option_name ) ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Can not delete the option : ' . $option_name ], 400 );
+		}
+		//return;
 		try {
 			$result = $this->admin->delete_autoloaded_option( $option_name );
 			return new WP_REST_Response( [
@@ -459,13 +470,14 @@ class Meow_DBCLNR_Rest
 		}
 		$invalid_tables = [];
 		foreach ( $tables as $table ) {
-			if ( !$this->admin->valid_table_name( $table ) ) {
+			if ( !$this->admin->valid_table_name( $table ) || !$this->admin->valid_deletable_table_name( $table )) {
 				$invalid_tables[] = $table;
 			}
 		}
 		if ( count( $invalid_tables ) > 0 ) {
 			return new WP_REST_Response( [
 				'success' => false,
+				'data' => $tables,
 				'message' => 'Cannot delete tables : ' . implode(',', $invalid_tables),
 			], 400 );
 		}
@@ -490,6 +502,7 @@ class Meow_DBCLNR_Rest
 		} catch ( Exception $e ) {
 			return new WP_REST_Response([
 				'success' => false,
+				'data' => $tables,
 				'message' => $e->getMessage(),
 			], 500 );
 		}
@@ -510,16 +523,23 @@ class Meow_DBCLNR_Rest
 		if ( count( $invalid_tables ) > 0 ) {
 			return new WP_REST_Response( [
 				'success' => false,
+				'data' => $tables,
 				'message' => 'Cannot optimize tables : ' . implode(',', $invalid_tables),
 			], 400 );
 		}
 		try {
-			$result = $this->admin->optimize_tables( $tables );
-			if ($result === false) {
+			$failed = [];
+			foreach ( $tables as $table ) {
+				$result = $this->admin->optimize_table( $table );
+				if ($result === false) {
+					$failed[] = $table;
+				}
+			}
+			if ( count($failed) > 0 ) {
 				return new WP_REST_Response( [
 					'success' => false,
-					'data' => $tables,
-					'message' => 'Could not be optimized (logged the detail in PHP Error Logs.)'
+					'data' => $failed,
+					'message' => 'Some tables could not be optimized : ' . implode(',', $failed) . ' (logged the detail in PHP Error Logs.)'
 				], 200 );
 			}
 			return new WP_REST_Response( [
@@ -528,6 +548,7 @@ class Meow_DBCLNR_Rest
 		} catch ( Exception $e ) {
 			return new WP_REST_Response([
 				'success' => false,
+				'data' => $tables,
 				'message' => $e->getMessage(),
 			], 500 );
 		}

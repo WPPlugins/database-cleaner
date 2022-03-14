@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -44,12 +44,17 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.2.5 (2022/03/15) =
+* Add: Ability to see how much the DB increased or decreased over time.
+* Add: Checkbox to select tables.
+* Update: Improved UI.
+* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
+
 = 0.2.4 (2022/03/11) =
 * Fix: Compatibility with MariaDB.
 * Add: Optimize for tables.
 * Update: Better UI for Options.
 * Update: UI enhancements.
-* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
 
 = 0.2.1 (2022/03/08) =
 * Add: Support for "Used By" for WordPress Core, WooCommerce, and the whole system behind it (actions, filters).
