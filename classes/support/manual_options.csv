@@ -1,3 +1,7 @@
+#D
+Database Cleaner|dbclnr_db_sizes|database-cleaner
+Database Cleaner|dbclnr_rating_date|database-cleaner
+
 #W
 
 WooCommerce|widget_woocommerce_widget_cart|woocommerce
@@ -14,3 +18,5 @@ WooCommerce|widget_woocommerce_recent_reviews|woocommerce
 WooCommerce|widget_woocommerce_rating_filter|woocommerce
 WooCommerce|wc_remote_inbox_notifications_specs|woocommerce
 WooCommerce|wc_remote_inbox_notifications_stored_state|woocommerce
+
+WP Retina 2x|wr2x_rating_date|wp-retina-2x

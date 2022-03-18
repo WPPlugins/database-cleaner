@@ -97,7 +97,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		}
 
 		// Set Db sizes default value
-		if (!count($options['dbclnr_db_sizes'])) {
+		if ( !count( $options['dbclnr_db_sizes'] ) ) {
 			$this->update_db_sizes( $this->get_total_db_sizes() );
 		}
 

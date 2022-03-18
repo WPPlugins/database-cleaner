@@ -6,6 +6,7 @@ class Meow_DBCLNR_Support_Core {
   public function __construct() {
     new Meow_DBCLNR_Support_Actions_Scheduler();
     new Meow_DBCLNR_Support_Litespeed();
+    new Meow_DBCLNR_Support_MeowApps();
 
     add_filter( 'dbclnr_table_to_plugin', array( $this, 'core_table_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_table_to_plugin', array( $this, 'manual_table_to_plugin' ), 10, 1 );
@@ -142,9 +143,9 @@ class Meow_DBCLNR_Support_Core {
     $theme = str_replace( 'theme_mods_', '', $option );
 
     if ( $theme === $this->get_theme_slug() ) {
-      return [ 'status' => 'ok', 'message' => "Theme" ];
+      return [ 'status' => 'ok', 'message' => "Theme Customizer" ];
     }
-    return [ 'status' => 'warn', 'message' => "Theme" ];
+    return [ 'status' => 'warn', 'message' => "Theme Customizer" ];
   }
 
 }
