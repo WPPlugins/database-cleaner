@@ -82,15 +82,20 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_autoloaded_options' ),
 			) );
-			register_rest_route( $this->namespace, '/delete_autoloaded_option', array(
+			register_rest_route( $this->namespace, '/delete_autoloaded_options', array(
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_delete_autoloaded_option' ),
+				'callback' => array( $this, 'rest_delete_autoloaded_options' ),
 			) );
 			register_rest_route( $this->namespace, '/disable_autoloaded_option', array(
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_disable_autoloaded_option' ),
+			) );
+			register_rest_route( $this->namespace, '/delete_crons', array(
+				'methods' => 'POST',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_delete_crons' ),
 			) );
 
 			register_rest_route( $this->namespace, '/entry_count', array(
@@ -138,6 +143,13 @@ class Meow_DBCLNR_Rest
 				)
 			) );
 
+			// Cron Jobs
+			register_rest_route( $this->namespace, '/cron_jobs', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_cron_jobs' ),
+			) );
+
 			// LOGS
 			register_rest_route( $this->namespace, '/log_db_size', array(
 				'methods' => 'POST',
@@ -182,6 +194,16 @@ class Meow_DBCLNR_Rest
 			delete_option( $option );
 		}
 		return new WP_REST_Response( [ 'success' => true ], 200 );
+	}
+
+	function rest_cron_jobs() {
+		$cron_jobs = get_option( 'cron' );
+		$data = $this->add_cron_info( $this->core->format_cron_info( $cron_jobs ) );
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $data,
+			'total' => count($data),
+		], 200 );
 	}
 
 	function rest_log_db_size() {
@@ -313,23 +335,39 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_delete_autoloaded_option( $request ) {
+	function rest_delete_autoloaded_options( $request ) {
 		$params = $request->get_json_params();
-		$option_name = isset( $params['item'] ) ? $params['item'] : null;
-		if ( !$option_name ) {
-			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing an option name parameter.' ], 400 );
+		$option_name = isset( $params['item'] ) ? [ $params['item'] ] : null;
+		$option_names = isset( $params['items'] ) ? $params['items'] : null;
+		$option_names = $option_name ?? $option_names;
+		if ( !$option_names ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Missing an option name parameter.',
+				'data' => $option_names ?? [],
+			], 400 );
 		}
-		if ( !$this->admin->valid_deletable_option_name( $option_name ) ) {
-			return new WP_REST_Response( [ 'success' => false, 'message' => 'Can not delete the option : ' . $option_name ], 400 );
+		foreach ( $option_names as $option_name ) {
+			$invalid_option_names = null;
+			if ( !$this->admin->valid_deletable_option_name( $option_name ) ) {
+				$invalid_option_names[] = $option_name;
+			}
+			if ( $invalid_option_names ) {
+				return new WP_REST_Response( [
+					'success' => false,
+					'message' => 'Can not delete the options : ' . implode( ', ', $invalid_option_names ),
+					'data' => $option_names,
+				], 400 );
+			}
 		}
-		//return;
 		try {
-			$result = $this->admin->delete_autoloaded_option( $option_name );
+			$result = $this->admin->delete_autoloaded_options( $option_names );
 			return new WP_REST_Response( [
 				'success' => true,
 				'data' => [
 					'deleted' => $result,
 					'finished' => $this->is_finished( $result ),
+					'data' => [],
 				],
 			], 200 );
 		}
@@ -337,6 +375,7 @@ class Meow_DBCLNR_Rest
 			return new WP_REST_Response([
 				'success' => false,
 				'message' => $e->getMessage(),
+				'data' => $option_names,
 			], 500 );
 		}
 	}
@@ -352,6 +391,51 @@ class Meow_DBCLNR_Rest
 			'success' => true,
 			'data' => $data,
 		], 200 );
+	}
+
+	function rest_delete_crons( $request ) {
+		$params = $request->get_json_params();
+		$cron_name = isset( $params['item'] ) ? [ $params['item'] ] : null;
+		$cron_names = isset( $params['items'] ) ? $params['items'] : null;
+		$cron_names = $cron_name ?? $cron_names;
+		if ( !$cron_names ) {
+			return new WP_REST_Response( [
+				'success' => false,
+				'message' => 'Missing a cron name parameter.',
+				'data' => $cron_names ?? [],
+			], 400 );
+		}
+		foreach ( $cron_names as $cron_name ) {
+			$invalid_cron_names = null;
+			if ( !$this->admin->valid_deletable_cron_name( $cron_name ) ) {
+				$invalid_cron_names[] = $cron_name;
+			}
+			if ( $invalid_cron_names ) {
+				return new WP_REST_Response( [
+					'success' => false,
+					'message' => 'Can not delete the crons: ' . implode( ', ', $invalid_cron_names ),
+					'data' => $cron_names,
+				], 400 );
+			}
+		}
+		try {
+			$result = $this->admin->delete_crons( $cron_names );
+			return new WP_REST_Response( [
+				'success' => true,
+				'data' => [
+					'deleted' => $result,
+					'finished' => $this->is_finished( $result ),
+					'data' => [],
+				],
+			], 200 );
+		}
+		catch (Exception $e) {
+			return new WP_REST_Response([
+				'success' => false,
+				'message' => $e->getMessage(),
+				'data' => $cron_names,
+			], 500 );
+		}
 	}
 
 	function rest_entry_count( $request ) {
@@ -696,6 +780,16 @@ class Meow_DBCLNR_Rest
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
 				'info' => apply_filters( 'dbclnr_check_option_info', $item['option_name'], null )
+			] );
+		}
+		return $data;
+	}
+
+	protected function add_cron_info ( $list ) {
+		$data = array();
+		foreach ( $list as $jobs ) {
+			$data[] = array_merge( $jobs, [
+				'info' => apply_filters( 'dbclnr_check_cron_info', $jobs['cron_name'], null ),
 			] );
 		}
 		return $data;

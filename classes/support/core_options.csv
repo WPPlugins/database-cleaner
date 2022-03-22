@@ -21,6 +21,7 @@ blog_public
 blogdescription
 blogname
 category_base
+can_compress_scripts
 close_comments_days_old
 close_comments_for_old_posts
 comment_max_links
@@ -34,6 +35,7 @@ current_theme
 cron
 date_format
 db_version
+db_upgraded
 default_category
 default_comment_status
 default_comments_page
@@ -78,6 +80,7 @@ permalink_structure
 ping_sites
 posts_per_page
 posts_per_rss
+product_cat_children
 recently_activated
 recently_edited
 recovery_keys
@@ -132,3 +135,4 @@ widget_text
 wp_force_deactivated_plugins
 wp_page_for_privacy_policy
 wp_user_roles
+WPLANG

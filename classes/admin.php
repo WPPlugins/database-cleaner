@@ -55,7 +55,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	}
 
 	function app_menu() {
-		add_submenu_page( 'meowapps-main-menu', 'Database Cleaner', 'DB Cleaner', 'manage_options',
+		add_submenu_page( 'meowapps-main-menu', 'Database Cleaner', 'Database Cleaner', 'manage_options',
 			'dbclnr_settings', array( $this, 'admin_settings' ) );
 	}
 
@@ -70,6 +70,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_custom_queries' => [],
 			'dbclnr_bulk_batch_size' => 100,
 			'dbclnr_autoloaded_options_limit' => 10,
+			'dbclnr_cron_jobs_limit' => 10,
 			'dbclnr_db_sizes' => [],
 		];
 
@@ -176,16 +177,18 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
-	function delete_autoloaded_option( $option_name ) {
+	function delete_autoloaded_options( $option_names ) {
 		global $wpdb;
+		$placeholder = array_fill( 0, count( $option_names ), '%s' );
+		$placeholder = implode( ', ', $placeholder );
 		$result = $wpdb->query( $wpdb->prepare( "
 			DELETE t
 			FROM $wpdb->options t
-			WHERE option_name = %s
-		", $option_name ) );
+			WHERE option_name IN ($placeholder)
+		", $option_names ) );
 
 		if ($result === false) {
-			throw new Error('Failed to delete the autoloaded options.:' . $wpdb->last_error);
+			throw new Error('Failed to delete the autoloaded options:' . $wpdb->last_error);
 		}
 		return $result;
 	}
@@ -199,6 +202,16 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		", $option_name ) );
 
 		return $result;
+	}
+
+	function delete_crons( $cron_names ) {
+		foreach ( $cron_names as $cron ) {
+			$result = $this->core->remove_cron_entry( $cron );
+			if ( $result === false ) {
+				throw new Error('Failed to delete the cron option: ' . $cron );
+			}
+		}
+		return true;
 	}
 
 	function delete_table( $table_name ) {
@@ -222,11 +235,9 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function valid_item_operation( $item, $is_auto_clean = false ) {
 		$all_options = $this->get_all_options();
 		$clean_style = $all_options['dbclnr_' . $item . '_clean_style'];
-
-		if ($clean_style === 'never') {
+		if ( $clean_style === 'never' ) {
 			return false;
 		}
-
 		return !$is_auto_clean || ($is_auto_clean && $clean_style === 'auto');
 	}
 
@@ -250,6 +261,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function valid_deletable_option_name( $option_name ) {
 		$data = apply_filters( 'dbclnr_check_option_info', $option_name, null );
+		return strtolower($data['message']) !== 'wordpress';
+	}
+
+	function valid_deletable_cron_name( $option_name ) {
+		$data = apply_filters( 'dbclnr_check_cron_info', $option_name, null );
 		return strtolower($data['message']) !== 'wordpress';
 	}
 

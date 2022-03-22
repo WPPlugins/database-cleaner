@@ -27,6 +27,7 @@ class Meow_DBCLNR_Support
     add_filter( 'dbclnr_check_table_info', array( $this, 'check_table_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_option_info', array( $this, 'check_option_info' ), 10, 1 );
+		add_filter( 'dbclnr_check_cron_info', array( $this, 'check_cron_info' ), 10, 1 );
 	}
 
   function load_support_db() {
@@ -135,6 +136,6 @@ class Meow_DBCLNR_Support
 		// if ( in_array( $post_type, self::$core_post_types ) ) {
     //   return [ 'status' => 'ok', 'message' => "WordPress" ];
     // }
-    return $this->check_support( $option, $this->get_cron_to_plugin(), 'cron' );
+    return $this->check_support( $cron, $this->get_cron_to_plugin(), 'cron' );
 	}
 }

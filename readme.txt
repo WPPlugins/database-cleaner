@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.2.6
+Stable tag: 0.2.7
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -17,13 +17,14 @@ Clean your database for real, whatever its size is, while focusing on what can m
 
 There are others database cleaners on the market, but since I felt like there were rather incomplete and old, based on my experiences with modern UIs and ways of coding plugins, I had to create this new one. Here are the current features:
 
-- **The Clean DB Button**. It will clean everything you set on Auto in Database Cleaner. That will make your life easier, once everything is set up.
+- The **Auto Clean** Button. It will clean everything you set on Auto in Database Cleaner. That will make your life easier, once everything is set up.
 - **Clean the Usual Items**: Revisions, drafts, trash, useless metas, useless comments, useless users, transients, etc. If I missed something, let me know: I can add support for new items right away.
 - **Clean your Post Types**. List your post types, and help you getting rid of data in unimportant post types such as the ones used for temporary data such as logs. Those slow down your WordPress more than anything else!
 - **Clean your Tables**. Display all your tables, their sizes, and help you getting rid of the useless ones.
 - **Clean your Options**. Display all your options, their sizes, and help you getting rid of the useless ones. You can also set your options as being not autoloaded.
+- **Clean your Cron Jobs**. Display all your jobs, their schedules, and help you getting rid of the useless ones.
 
-***For Post Types, Tables and Options, Database Cleaner has its own references in order to tell you by which plugins or themes they are use. For full support of this, you will need the Pro Version.***
+***For Post Types, Tables, Options and Cron Jobs, Database Cleaner has its own references in order to tell you by which plugins or themes they are use. For full support of this, you will need the Pro Version.***
 
 **IMPORTANT:** Please prepare a backup of your database before using this plugin! Better be safe than sorry :)
 
@@ -35,7 +36,7 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 1. Upload the plugin to WordPress.
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Go to Meow Apps -> DB Cleaner in the sidebar and check the appropriate options.
+3. Go to Meow Apps -> Database Cleaner in the sidebar and check the appropriate options.
 4. Click on the button to clean your database automatically.
 
 == Screenshots ==
@@ -44,10 +45,13 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.2.7 (2022/03/22) =
+* Add: Cron Tabs.
+* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
+
 = 0.2.6 (2022/03/18) =
 * Fix: The percentage was sometimes off.
 * Add: Support for Meow Apps plugins.
-* Info: The plugin is evolving a lot and very fast, don't hesitate to leave my feedback and requests here: https://wordpress.org/support/plugin/database-cleaner/. Next week, there will be another updates :)
 
 = 0.2.5 (2022/03/15) =
 * Add: Ability to see how much the DB increased or decreased over time.

@@ -152,6 +152,26 @@ class Meow_DBCLNR_Core
 		}
 	}
 
+	function remove_cron_entry( $name ) {
+		return !!wp_clear_scheduled_hook( $name );
+	}
+
+	function format_cron_info( $list ) {
+		$data = array();
+		foreach ( $list as $unixtime => $item ) {
+			if ( !is_array( $item ) ) continue;
+			foreach ( $item as $cron_name => $detail ) {
+				foreach ( $detail as $info ) {
+					$data[] = array_merge( $info, [
+						'cron_name' => $cron_name,
+						'unixtime' => $unixtime,
+					] );
+				}
+			}
+		}
+		return $data;
+	}
+
 	function log( $data = null ) {
 		$this->logs_directory_check();
 		$fh = @fopen( $this->log_file_path, 'a' );

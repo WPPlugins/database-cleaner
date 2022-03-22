@@ -136,12 +136,11 @@ class Meow_DBCLNR_Support_Core {
   }
 
   function check_support_for_option( $status, $option, $active_plugins ) {
-
+    // Theme Mods (Customizer Options)
     if ( substr( $option, 0, 11 ) !== "theme_mods_" ) {
       return $status;
     }
     $theme = str_replace( 'theme_mods_', '', $option );
-
     if ( $theme === $this->get_theme_slug() ) {
       return [ 'status' => 'ok', 'message' => "Theme Customizer" ];
     }
