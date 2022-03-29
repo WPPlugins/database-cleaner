@@ -152,19 +152,22 @@ class Meow_DBCLNR_Core
 		}
 	}
 
-	function remove_cron_entry( $name ) {
-		return !!wp_clear_scheduled_hook( $name );
+	function remove_cron_entry( $name, $args = array() ) {
+		return !!wp_clear_scheduled_hook( $name, $args );
 	}
 
 	function format_cron_info( $list ) {
 		$data = array();
 		foreach ( $list as $unixtime => $item ) {
-			if ( !is_array( $item ) ) continue;
+			if ( !is_array( $item ) ) { 
+				continue;
+			}
 			foreach ( $item as $cron_name => $detail ) {
 				foreach ( $detail as $info ) {
 					$data[] = array_merge( $info, [
 						'cron_name' => $cron_name,
 						'unixtime' => $unixtime,
+						'args' => $info['args'],
 					] );
 				}
 			}

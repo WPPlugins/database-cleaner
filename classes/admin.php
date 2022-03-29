@@ -204,11 +204,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
-	function delete_crons( $cron_names ) {
-		foreach ( $cron_names as $cron ) {
-			$result = $this->core->remove_cron_entry( $cron );
+	function delete_crons( $crons ) {
+		foreach ( $crons as $cron ) {
+			$result = $this->core->remove_cron_entry( $cron['name'], $cron['args'] );
 			if ( $result === false ) {
-				throw new Error('Failed to delete the cron option: ' . $cron );
+				throw new Error('Failed to delete the cron option: ' . $cron['name'] );
 			}
 		}
 		return true;
@@ -288,6 +288,14 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			array_shift( $option_db_sizes );
 		}
 		update_option( 'dbclnr_db_sizes', $option_db_sizes );
+	}
+
+	function get_previous_db_size() {
+		$option_db_sizes = get_option( 'dbclnr_db_sizes', [] );
+		if ( !count( $option_db_sizes ) || count( $option_db_sizes ) < 2 ) {
+			return null;
+		}
+		return $option_db_sizes[ count( $option_db_sizes ) - 2 ]['size'];
 	}
 }
 

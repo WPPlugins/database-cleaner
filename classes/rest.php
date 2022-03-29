@@ -216,6 +216,9 @@ class Meow_DBCLNR_Rest
 	function rest_total_db_size() {
 		$total_size = $this->admin->get_total_db_sizes();
 		$this->admin->update_db_sizes( $total_size );
+		$previous_size = $this->admin->get_previous_db_size();
+		$previous_size = $previous_size ? '(' . $previous_size . 'MB previously)' : '';
+		$this->core->log("✅ Refreshed DB size: {$total_size}MB {$previous_size}.");
 		return new WP_REST_Response( [ 'success' => true ], 200 );
 	}
 
@@ -362,6 +365,9 @@ class Meow_DBCLNR_Rest
 		}
 		try {
 			$result = $this->admin->delete_autoloaded_options( $option_names );
+			foreach ( $option_names as $name ) {
+				$this->core->log("✅ Deleted option '{$name}'");
+			}
 			return new WP_REST_Response( [
 				'success' => true,
 				'data' => [
@@ -395,31 +401,34 @@ class Meow_DBCLNR_Rest
 
 	function rest_delete_crons( $request ) {
 		$params = $request->get_json_params();
-		$cron_name = isset( $params['item'] ) ? [ $params['item'] ] : null;
-		$cron_names = isset( $params['items'] ) ? $params['items'] : null;
-		$cron_names = $cron_name ?? $cron_names;
-		if ( !$cron_names ) {
+		$cron = isset( $params['item'] ) ? [ $params['item'] ] : null;
+		$crons = isset( $params['items'] ) ? $params['items'] : null;
+		$crons = $cron ?? $crons;
+		if ( !$crons ) {
 			return new WP_REST_Response( [
 				'success' => false,
 				'message' => 'Missing a cron name parameter.',
-				'data' => $cron_names ?? [],
+				'data' => $crons ?? [],
 			], 400 );
 		}
-		foreach ( $cron_names as $cron_name ) {
+		foreach ( $crons as $cron ) {
 			$invalid_cron_names = null;
-			if ( !$this->admin->valid_deletable_cron_name( $cron_name ) ) {
-				$invalid_cron_names[] = $cron_name;
+			if ( !$this->admin->valid_deletable_cron_name( $cron['name'], $cron['args'] ) ) {
+				$invalid_cron_names[] = $cron['name'];
 			}
 			if ( $invalid_cron_names ) {
 				return new WP_REST_Response( [
 					'success' => false,
 					'message' => 'Can not delete the crons: ' . implode( ', ', $invalid_cron_names ),
-					'data' => $cron_names,
+					'data' => $crons,
 				], 400 );
 			}
 		}
 		try {
-			$result = $this->admin->delete_crons( $cron_names );
+			$result = $this->admin->delete_crons( $crons );
+			foreach ( $crons as $cron ) {
+				$this->core->log("✅ Deleted cron '{$cron['name']}'");
+			}
 			return new WP_REST_Response( [
 				'success' => true,
 				'data' => [
@@ -433,7 +442,7 @@ class Meow_DBCLNR_Rest
 			return new WP_REST_Response([
 				'success' => false,
 				'message' => $e->getMessage(),
-				'data' => $cron_names,
+				'data' => $crons,
 			], 500 );
 		}
 	}
@@ -508,6 +517,11 @@ class Meow_DBCLNR_Rest
 		try {
 			if ( array_key_exists( $item, Meow_DBCLNR_Queries::$QUERIES ) ) {
 				$result = Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$QUERIES[$item]}( $age_threshold );
+
+				// Logging
+				$name = Meow_DBCLNR_Items::getName( $item ) ?? $item;
+				$this->core->log("✅ Cleaned '{$name}'");
+
 				return new WP_REST_Response( [
 					'success' => true,
 					'data' => [
@@ -526,10 +540,11 @@ class Meow_DBCLNR_Rest
 
 			${$param['var']} = $param['value'];
 			$affected = $this->core->delete_entries( $post_type, $post_status, $age_threshold );
-			if ($is_auto_clean) {
-				$name = Meow_DBCLNR_Items::getName( $item ) ?? $item;
-				$this->core->log("✅ {$name}: deleted {$affected} entries.");
-			}
+
+			// Logging
+			$name = Meow_DBCLNR_Items::getName( $item ) ?? $item;
+			$this->core->log("✅ Emptied post type '{$name}'");
+
 			return new WP_REST_Response( [
 				'success' => true,
 				'data' => [
@@ -571,6 +586,8 @@ class Meow_DBCLNR_Rest
 				$result = $this->admin->delete_table( $table );
 				if ($result === false) {
 					$failed[] = $table;
+				} else {
+					$this->core->log("✅ Deleted table '{$table}'");
 				}
 			}
 			if ( count($failed) > 0 ) {
@@ -617,6 +634,8 @@ class Meow_DBCLNR_Rest
 				$result = $this->admin->optimize_table( $table );
 				if ($result === false) {
 					$failed[] = $table;
+				} else {
+					$this->core->log("✅ Optimized table '{$table}'");
 				}
 			}
 			if ( count($failed) > 0 ) {
