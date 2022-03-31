@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.1
 Requires PHP: 7.0
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,11 +45,14 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.2.9 (2022/03/30) =
+* Update: Changed the way (and filters) the items can be selected in bulk.
+* Info: The plugin is evolving a lot these days! Don't hesitate to leave a nice review [here](https://wordpress.org/support/plugin/database-cleaner/), as well as feedbacks and feature requests! I am looking at this actively. Thank you 💕
+
 = 0.2.8 (2022/03/29) =
 * Fix: There was some issues with deleting cron jobs.
 * Fix: Little UI issues.
 * Update: Possibility to select more than one item at the time.
-* Info: The plugin is evolving a lot these days! Don't hesitate to leave a nice review [here](https://wordpress.org/support/plugin/database-cleaner/), as well as feedbacks and feature requests! I am looking at this actively. Thank you 💕
 
 = 0.2.7 (2022/03/22) =
 * Add: Cron Tabs.
