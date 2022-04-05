@@ -193,13 +193,13 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
-	function disable_autoloaded_option( $option_name ) {
+	function switch_autoloaded_option( $option_name, $autoload ) {
 		global $wpdb;
 		$result = $wpdb->query( $wpdb->prepare( "
 			UPDATE $wpdb->options
-			SET autoload = 'no'
+			SET autoload = %s
 			WHERE option_name = %s
-		", $option_name ) );
+		", $autoload, $option_name ) );
 
 		return $result;
 	}

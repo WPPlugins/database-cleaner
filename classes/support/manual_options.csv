@@ -7,6 +7,9 @@ Database Cleaner|dbclnr_rating_date|database-cleaner
 
 #W
 
+WooCommerce|woocommerce_refund_returns_page_id|woocommerce
+WooCommerce|woocommerce_inbox_variant_assignment|woocommerce
+WooCommerce|wc_remote_inbox_notifications_wca_updated|woocommerce
 WooCommerce|widget_woocommerce_widget_cart|woocommerce
 WooCommerce|widget_woocommerce_layered_nav_filters|woocommerce
 WooCommerce|widget_woocommerce_layered_nav|woocommerce
@@ -21,5 +24,7 @@ WooCommerce|widget_woocommerce_recent_reviews|woocommerce
 WooCommerce|widget_woocommerce_rating_filter|woocommerce
 WooCommerce|wc_remote_inbox_notifications_specs|woocommerce
 WooCommerce|wc_remote_inbox_notifications_stored_state|woocommerce
+
+
 
 WP Retina 2x|wr2x_rating_date|wp-retina-2x

@@ -87,10 +87,10 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_delete_autoloaded_options' ),
 			) );
-			register_rest_route( $this->namespace, '/disable_autoloaded_option', array(
+			register_rest_route( $this->namespace, '/switch_autoloaded_option', array(
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_disable_autoloaded_option' ),
+				'callback' => array( $this, 'rest_switch_autoloaded_option' ),
 			) );
 			register_rest_route( $this->namespace, '/delete_crons', array(
 				'methods' => 'POST',
@@ -386,13 +386,14 @@ class Meow_DBCLNR_Rest
 		}
 	}
 
-	function rest_disable_autoloaded_option( $request ) {
+	function rest_switch_autoloaded_option( $request ) {
 		$params = $request->get_json_params();
 		$option_name = isset( $params['item'] ) ? $params['item'] : null;
-		if ( !$option_name ) {
-			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing an option name parameter.' ], 400 );
+		$autoload = isset( $params['autoload'] ) ? $params['autoload'] : null;
+		if ( !$option_name || !$autoload ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing an option name or autoload value parameter.' ], 400 );
 		}
-		$data = $this->admin->disable_autoloaded_option( $option_name );
+		$data = $this->admin->switch_autoloaded_option( $option_name, $autoload );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,

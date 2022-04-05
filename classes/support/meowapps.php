@@ -35,6 +35,9 @@ class Meow_DBCLNR_Support_MeowApps {
     if ( substr( $option, 0, 4 ) === "mct_" ) {
       return $this->check_support_for_option_for( 'media-cleaner', 'Media Cleaner', $active_plugins );
     }
+    if ( substr( $option, 0, 9 ) === "meowapps_" ) {
+      return [ 'status' => 'ok', 'message' => 'Meow Apps' ];
+    }
     return $status;
   }
 

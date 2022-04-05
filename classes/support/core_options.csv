@@ -24,6 +24,7 @@ category_base
 can_compress_scripts
 close_comments_days_old
 close_comments_for_old_posts
+category_children
 comment_max_links
 comment_moderation
 comment_order
@@ -71,6 +72,7 @@ medium_size_h
 medium_size_w
 moderation_keys
 moderation_notify
+new_admin_email
 nonce_key
 nonce_salt
 page_comments
