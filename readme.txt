@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,7 +45,7 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.3.2 (2022/04/08) =
+= 0.3.3 (2022/04/08) =
 * Fix: Better handling of "Used By" overrides (to make sure we get some better information about how an item is used).
 * Add: Checkbox to hide the items "Used by WordPress".
 * Add: Paging for Post Types, Tables.
