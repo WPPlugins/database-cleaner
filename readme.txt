@@ -3,7 +3,7 @@ Contributors: TigrouMeow
 Tags: database, db, clean, cleaner, optimize, table, orphan, draft
 Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
-Tested up to: 5.9.1
+Tested up to: 5.9.3
 Requires PHP: 7.0
 Stable tag: 0.3.0
 

@@ -81,29 +81,42 @@ class Meow_DBCLNR_Support
 
   function check_support( $item_name, $support_table, $kind = 'table' ) {
     $active_plugins = $this->get_active_plugins_list();
+    $status = [ 'status' => 'info', 'message' => "" ];
     if ( array_key_exists( $item_name, $support_table ) ) {
       $plugins = $support_table[$item_name];
       if ( $plugins === 'WP' ) {
-        return [ 'status' => 'ok', 'message' => "WordPress" ];
+        $status = [ 'status' => 'ok', 'message' => "WordPress" ];
+        $hasFound = true;
       }
-      $main_plugin = null;
-      foreach ( $plugins as $plugin ) {
-        $main_plugin = ( empty( $main_plugin ) || isset( $plugin['native']) ) ? $plugin : $main_plugin;
-        if ( is_array( $plugin ) ) {
-          foreach ( $plugin['slugs'] as $slug ) {
-            if ( in_array( $slug, $active_plugins ) ) {
-              return [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+      else {
+        $main_plugin = null;
+        $hasFound = false;
+        foreach ( $plugins as $plugin ) {
+          if ( $hasFound ) {
+            // I don't like this double break! Maybe we could make this more beautiful (in terms of coding).
+            break;
+          }
+          $main_plugin = ( empty( $main_plugin ) || isset( $plugin['native']) ) ? $plugin : $main_plugin;
+          if ( is_array( $plugin ) ) {
+            foreach ( $plugin['slugs'] as $slug ) {
+              if ( in_array( $slug, $active_plugins ) ) {
+                $status = [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+                $hasFound = true;
+                break;
+              }
             }
           }
-        }
-        else {
-          error_log( 'Database Cleaner: Plugin support was badly set up (' . $plugin . ')' );
+          else {
+            error_log( 'Database Cleaner: Plugin support was badly set up (' . $plugin . ')' );
+          }
         }
       }
-      return [ 'status' => 'warn', 'message' => "{$main_plugin['plugin']}" ];
+      if ( !$hasFound ) {
+        $status = [ 'status' => 'warn', 'message' => "{$main_plugin['plugin']}" ];
+      }
     }
-    return apply_filters( "dbclnr_check_support_for_{$kind}", [ 'status' => 'info', 'message' => "" ],
-      $item_name, $active_plugins );
+    $status = apply_filters( "dbclnr_check_support_for_{$kind}", $status, $item_name, $active_plugins );
+    return $status;
   }
 
   function check_table_info( $table_name )
@@ -112,30 +125,18 @@ class Meow_DBCLNR_Support
     if ( strpos( $table_name, $this->prefix ) === 0 ) {
       $table_name = substr( $table_name, strlen( $this->prefix ) );
     }
-    // if ( in_array( $table_name, self::$core_tables ) ) {
-    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
-    // }
     return $this->check_support( $table_name, $this->get_table_to_plugin(), 'table' );
 	}
 
 	function check_post_type_info( $post_type ) {
-		// if ( in_array( $post_type, self::$core_post_types ) ) {
-    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
-    // }
     return $this->check_support( $post_type, $this->get_post_type_to_plugin(), 'post_type' );
 	}
 
   function check_option_info( $option ) {
-		// if ( in_array( $post_type, self::$core_post_types ) ) {
-    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
-    // }
     return $this->check_support( $option, $this->get_option_to_plugin(), 'option' );
 	}
 
   function check_cron_info( $cron ) {
-		// if ( in_array( $post_type, self::$core_post_types ) ) {
-    //   return [ 'status' => 'ok', 'message' => "WordPress" ];
-    // }
     return $this->check_support( $cron, $this->get_cron_to_plugin(), 'cron' );
 	}
 }

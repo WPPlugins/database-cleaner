@@ -8,7 +8,7 @@ class Meow_DBCLNR_Support_Actions_Scheduler {
 	}
 
   function check_support_for_table( $status, $table, $active_plugins ) {
-    if ( substr( $table, 0, 17 ) !== "action_scheduler_" ) {
+    if ( substr( $table, 0, 17 ) !== "action_scheduler_" && substr( $table, 0, 16 ) !== "actionscheduler_" ) {
       return $status;
     }
     return [ 'status' => 'ok', 'message' => "Action Scheduler",
