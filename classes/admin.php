@@ -72,6 +72,8 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_autoloaded_options_limit' => 10,
 			'dbclnr_cron_jobs_limit' => 10,
 			'dbclnr_db_sizes' => [],
+			'dbclnr_db_sizes_limit' => 10,
+			'dbclnr_list_post_types_limit' => 10,
 		];
 
 		// Clean Style Options for All Items
