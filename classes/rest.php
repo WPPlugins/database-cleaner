@@ -806,6 +806,9 @@ class Meow_DBCLNR_Rest
 		if ( !$param ) {
 			return false;
 		}
+		if ( $param['var'] === 'post_type' ) {
+			$post_type = $param['value'];
+		}
 		return $this->core->get_entry_count( $post_type, $post_status, $age_threshold );
 	}
 
