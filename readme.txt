@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 0.3.3
+Stable tag: 0.3.6
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,13 +45,16 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.3.3 (2022/04/08) =
+= 0.3.6 (2022/04/10) =
+* Fix: The count was wrong for Post Types.
+* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
+
+= 0.3.4 (2022/04/08) =
 * Fix: Better handling of "Used By" overrides (to make sure we get some better information about how an item is used).
 * Add: Checkbox to hide the items "Used by WordPress".
 * Add: Paging for Post Types, Tables.
 * Fix: Statistics were not updated after Auto Clean.
 * Update: Again, many UI enhancements.
-* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
 
 = 0.3.0 (2022/04/05) =
 * Update: Many UI enhancements, buttons were simplified and actions moved on the left (to make it clearer which item it is linked to), smoother busy statuses.
