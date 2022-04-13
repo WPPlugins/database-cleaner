@@ -19,6 +19,7 @@ class Meow_DBCLNR_Support
   private $table_to_plugin = null;
   private $post_type_to_plugin = null;
   private $option_to_plugin = null;
+  private $cron_to_plugin = null;
 
 	public function __construct( $core ) {
     global $wpdb;

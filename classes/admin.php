@@ -69,11 +69,15 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_aga_threshold' => '7 days',
 			'dbclnr_custom_queries' => [],
 			'dbclnr_bulk_batch_size' => 100,
-			'dbclnr_autoloaded_options_limit' => 10,
+			'dbclnr_options_limit' => 10,
 			'dbclnr_cron_jobs_limit' => 10,
 			'dbclnr_db_sizes' => [],
 			'dbclnr_db_sizes_limit' => 10,
 			'dbclnr_list_post_types_limit' => 10,
+			'dbclnr_post_types_usedby' => [],
+			'dbclnr_options_usedby' => [],
+			'dbclnr_tables_usedby' => [],
+			'dbclnr_cron_jobs_usedby' => [],
 		];
 
 		// Clean Style Options for All Items
@@ -82,7 +86,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			Meow_DBCLNR_Items::$POSTS_METADATA,
 			Meow_DBCLNR_Items::$USERS,
 			Meow_DBCLNR_Items::$COMMENTS,
-			Meow_DBCLNR_Items::$OPTIONS
+			Meow_DBCLNR_Items::$TRANSIENTS
 		];
 		foreach ( $all_items as $grouped_items ) {
 			foreach ( $grouped_items as $item ) {
@@ -166,7 +170,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $results;
 	}
 
-	function get_autoloaded_options() {
+	function get_options() {
 		global $wpdb;
 		$where = "WHERE option_name NOT LIKE '_transient_%' AND option_name NOT LIKE '_site_transient_%' ";
 		$result = $wpdb->get_results( "
@@ -179,7 +183,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
-	function delete_autoloaded_options( $option_names ) {
+	function delete_options( $option_names ) {
 		global $wpdb;
 		$placeholder = array_fill( 0, count( $option_names ), '%s' );
 		$placeholder = implode( ', ', $placeholder );

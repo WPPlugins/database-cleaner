@@ -54,10 +54,10 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_posts' ),
 			) );
-			register_rest_route( $this->namespace, '/posts_medatada', array(
+			register_rest_route( $this->namespace, '/posts_metadata', array(
 				'methods' => 'GET',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_posts_medatada' ),
+				'callback' => array( $this, 'rest_posts_metadata' ),
 			) );
 			// Users Tables
 			register_rest_route( $this->namespace, '/users', array(
@@ -72,20 +72,20 @@ class Meow_DBCLNR_Rest
 				'callback' => array( $this, 'rest_comments' ),
 			) );
 			// Options Tables
+			register_rest_route( $this->namespace, '/transients', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_transients' ),
+			) );
 			register_rest_route( $this->namespace, '/options', array(
 				'methods' => 'GET',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_options' ),
 			) );
-			register_rest_route( $this->namespace, '/autoloaded_options', array(
-				'methods' => 'GET',
-				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_autoloaded_options' ),
-			) );
-			register_rest_route( $this->namespace, '/delete_autoloaded_options', array(
+			register_rest_route( $this->namespace, '/delete_options', array(
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
-				'callback' => array( $this, 'rest_delete_autoloaded_options' ),
+				'callback' => array( $this, 'rest_delete_options' ),
 			) );
 			register_rest_route( $this->namespace, '/switch_autoloaded_option', array(
 				'methods' => 'POST',
@@ -173,10 +173,24 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_auto_clean_items' ),
 			) );
+
+			// Plugins
+			register_rest_route( $this->namespace, '/plugins', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_plugins' ),
+			) );
 		}
 		catch (Exception $e) {
 			var_dump($e);
 		}
+	}
+
+	function rest_plugins() {
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->get_installed_plugins(),
+		], 200 );
 	}
 
 	function rest_all_settings() {
@@ -304,7 +318,7 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_posts_medatada() {
+	function rest_posts_metadata() {
 		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$POSTS_METADATA );
 		return new WP_REST_Response( [
 			'success' => true,
@@ -328,8 +342,8 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_options() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$OPTIONS );
+	function rest_transients() {
+		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$TRANSIENTS );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -343,8 +357,8 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_autoloaded_options() {
-		$data = $this->admin->get_autoloaded_options();
+	function rest_options() {
+		$data = $this->admin->get_options();
 		$data = $this->add_option_info( $data );
 		return new WP_REST_Response( [
 			'success' => true,
@@ -352,7 +366,7 @@ class Meow_DBCLNR_Rest
 		], 200 );
 	}
 
-	function rest_delete_autoloaded_options( $request ) {
+	function rest_delete_options( $request ) {
 		$params = $request->get_json_params();
 		$option_name = isset( $params['item'] ) ? [ $params['item'] ] : null;
 		$option_names = isset( $params['items'] ) ? $params['items'] : null;
@@ -378,7 +392,7 @@ class Meow_DBCLNR_Rest
 			}
 		}
 		try {
-			$result = $this->admin->delete_autoloaded_options( $option_names );
+			$result = $this->admin->delete_options( $option_names );
 			foreach ( $option_names as $name ) {
 				$this->core->log("✅ Deleted option '{$name}'");
 			}
@@ -756,6 +770,24 @@ class Meow_DBCLNR_Rest
 		return new WP_REST_Response( [ 'success' => true ], 200 );
 	}
 
+	protected function get_installed_plugins() {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$plugins = get_plugins();
+
+		if ( empty( $plugins ) ) return [];
+
+		$installed_plugins = [];
+		foreach ( $plugins as $path => $data ) {
+			$installed_plugins[] = [
+				'name' => $data['Name'],
+				'slug' => basename( $path, '.php' ),
+			];
+		}
+		return $installed_plugins;
+	}
+
 	protected function get_auto_clean_items() {
 		$list_post_types = $this->core->get_post_types();
 		$list = [];
@@ -770,7 +802,7 @@ class Meow_DBCLNR_Rest
 			Meow_DBCLNR_Items::$POSTS_METADATA,
 			Meow_DBCLNR_Items::$USERS,
 			Meow_DBCLNR_Items::$COMMENTS,
-			Meow_DBCLNR_Items::$OPTIONS,
+			Meow_DBCLNR_Items::$TRANSIENTS,
 			$list,
 		];
 		$items = [];

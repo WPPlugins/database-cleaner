@@ -31,7 +31,7 @@ class Meow_DBCLNR_Items {
     [ 'item' => 'comments_duplicated_comments_meta', 'name' => 'Duplicated Comments Meta', 'clean_style' => 'manual' ],
   ];
 
-  public static $OPTIONS = [
+  public static $TRANSIENTS = [
     [ 'item' => 'options_transient_options', 'name' => 'Transient Options', 'clean_style' => 'manual' ],
   ];
 
@@ -41,7 +41,7 @@ class Meow_DBCLNR_Items {
       [ 'prefix' => 'posts_', 'list' => self::$POSTS ],
       [ 'prefix' => 'users_', 'list' => self::$USERS ],
       [ 'prefix' => 'comments_', 'list' => self::$COMMENTS ],
-      [ 'prefix' => 'options_', 'list' => self::$OPTIONS ],
+      [ 'prefix' => 'options_', 'list' => self::$TRANSIENTS ],
     ];
     foreach ( $items as $itemData ) {
       if ( strpos( $item, $itemData['prefix'] ) !== 0 ) {
