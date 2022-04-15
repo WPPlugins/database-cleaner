@@ -6,10 +6,11 @@ BlogVault|bv_lp_requests|blogvault-real-time-backup
 BlogVault|bv_ip_store|blogvault-real-time-backup
 
 #C
+Copyright Proof|dprv_licenses|digiproveblog
+Copyright Proof|dprv_log|digiproveblog
+Copyright Proof|dprv_post_content_files|digiproveblog
 
 #E
-
-#EWWW Image Optimizer|ewwwio_images|ewww-image-optimizer
 
 #H
 
@@ -35,6 +36,9 @@ Photo Engine|lrsync_relations|wplr-sync
 Photo Engine|lrsync_collections|wplr-sync
 
 #R
+Rank Math SEO|rank_math_404_logs|seo-by-rank-math
+
+#S
 
 #W
 
@@ -66,6 +70,39 @@ WooCommerce|wc_admin_note_actions|woocommerce
 WooCommerce|wc_category_lookup|woocommerce
 WooCommerce|wc_reserved_stock|woocommerce
 
+WordFence|wfBlockedIPLog|wordfence
+WordFence|wfBlocks7|wordfence
+WordFence|wfConfig|wordfence
+WordFence|wfCrawlers|wordfence
+WordFence|wfFileChanges|wordfence
+WordFence|wfFileMods|wordfence
+WordFence|wfHits|wordfence
+WordFence|wfHoover|wordfence
+WordFence|wfIssues|wordfence
+WordFence|wfKnownFileList|wordfence
+WordFence|wfLiveTrafficHuman|wordfence
+WordFence|wfLocs|wordfence
+WordFence|wfLogins|wordfence
+WordFence|wfls_2fa_secrets|wordfence
+WordFence|wfls_settings|wordfence
+WordFence|wfNotifications|wordfence
+WordFence|wfPendingIssues|wordfence
+WordFence|wfReverseCache|wordfence
+WordFence|wfSNIPCache|wordfence
+WordFence|wfStatus|wordfence
+WordFence|wfTrafficRates|wordfence
+
+WP Rocket|wpr_rucss_resources|wp-rocket
+WP Rocket|wpr_rucss_used_css|wp-rocket
+
+WP Statistics|statistics_historical|wp-statistics
+WP Statistics|statistics_pages|wp-statistics
+WP Statistics|statistics_search|wp-statistics
+WP Statistics|statistics_useronline|wp-statistics
+WP Statistics|statistics_visit|wp-statistics
+WP Statistics|statistics_visitor|wp-statistics
+WP Statistics|statistics_visitor_relationships|wp-statistics
+
 WPML|icl_translate|sitepress-multilingual-cms
 WPML|icl_translate_job|sitepress-multilingual-cms
 WPML|icl_core_status|sitepress-multilingual-cms
@@ -78,6 +115,13 @@ WPML|icl_translation_batches|sitepress-multilingual-cms
 WPML|icl_strings|sitepress-multilingual-cms
 WPML|icl_string_status|sitepress-multilingual-cms
 WPML|icl_translations|sitepress-multilingual-cms
+
+WP Viral Quiz|wpvq_answers|wp-viral-quiz-LLYC
+WP Viral Quiz|wpvq_appreciations|wp-viral-quiz-LLYC
+WP Viral Quiz|wpvq_multipliers|wp-viral-quiz-LLYC
+WP Viral Quiz|wpvq_players|wp-viral-quiz-LLYC
+WP Viral Quiz|wpvq_questions|wp-viral-quiz-LLYC
+WP Viral Quiz|wpvq_quizzes|wp-viral-quiz-LLYC
 
 #Y
 

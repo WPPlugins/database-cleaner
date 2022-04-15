@@ -6,12 +6,15 @@ class Meow_DBCLNR_Core
 	public $is_rest = false;
 	public $is_cli = false;
 	public $site_url = null;
+	public $prefix = null;
 
 	protected $log_file = 'database-cleaner.log';
 	protected $log_dir_path = '';
 	protected $log_file_path = '';
 
 	public function __construct() {
+		global $wpdb;
+		$this->prefix = $wpdb->prefix;
 		$this->site_url = get_site_url();
 		$this->is_rest = MeowCommon_Helpers::is_rest();
 		$this->is_cli = defined( 'WP_CLI' ) && WP_CLI;

@@ -11,7 +11,7 @@ class Meow_DBCLNR_Support_Actions_Scheduler {
     if ( substr( $table, 0, 17 ) !== "action_scheduler_" && substr( $table, 0, 16 ) !== "actionscheduler_" ) {
       return $status;
     }
-    return [ 'status' => 'ok', 'message' => "Action Scheduler",
+    return [ 'status' => 'ok', 'usedBy' => "Action Scheduler",
       'notes' => "Used by a library (Action Scheduler) which is part of many plugins." ];
   }
 
@@ -20,7 +20,7 @@ class Meow_DBCLNR_Support_Actions_Scheduler {
     if ( substr( $option, 0, 17 ) !== "action_scheduler_" && !in_array( $option, $options ) ) {
       return $status;
     }
-    return [ 'status' => 'ok', 'message' => "Action Scheduler",
+    return [ 'status' => 'ok', 'usedBy' => "Action Scheduler",
       'notes' => "Used by a library (Action Scheduler) which is part of many plugins." ];
   }
 }

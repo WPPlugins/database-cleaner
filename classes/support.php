@@ -22,9 +22,7 @@ class Meow_DBCLNR_Support
   private $cron_to_plugin = null;
 
 	public function __construct( $core ) {
-    global $wpdb;
     $this->core = $core;
-    $this->prefix = $wpdb->prefix;
     add_filter( 'dbclnr_check_table_info', array( $this, 'check_table_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_option_info', array( $this, 'check_option_info' ), 10, 1 );
@@ -82,11 +80,11 @@ class Meow_DBCLNR_Support
 
   function check_support( $item_name, $support_table, $kind = 'table' ) {
     $active_plugins = $this->get_active_plugins_list();
-    $status = [ 'status' => 'info', 'message' => "" ];
+    $status = [ 'status' => 'n/a', 'usedBy' => "" ];
     if ( array_key_exists( $item_name, $support_table ) ) {
       $plugins = $support_table[$item_name];
       if ( $plugins === 'WP' ) {
-        $status = [ 'status' => 'ok', 'message' => "WordPress" ];
+        $status = [ 'status' => 'ok', 'usedBy' => "WordPress" ];
         $hasFound = true;
       }
       else {
@@ -101,7 +99,10 @@ class Meow_DBCLNR_Support
           if ( is_array( $plugin ) ) {
             foreach ( $plugin['slugs'] as $slug ) {
               if ( in_array( $slug, $active_plugins ) ) {
-                $status = [ 'status' => 'ok', 'message' => "{$plugin['plugin']}" ];
+                $status = [ 'status' => 'ok', 'usedBy' => $plugin['plugin'], 'custom' => $plugin['custom'] ];
+                if ( isset( $plugin['custom'] ) ) {
+                  $status['custom'] = $plugin['custom'];
+                }
                 $hasFound = true;
                 break;
               }
@@ -113,9 +114,10 @@ class Meow_DBCLNR_Support
         }
       }
       if ( !$hasFound ) {
-        $status = [ 'status' => 'warn', 'message' => "{$main_plugin['plugin']}" ];
+        $status = [ 'status' => 'warn', 'usedBy' => $main_plugin['plugin'], 'custom' => $plugin['custom'] ];
       }
     }
+
     $status = apply_filters( "dbclnr_check_support_for_{$kind}", $status, $item_name, $active_plugins );
     return $status;
   }
@@ -123,8 +125,8 @@ class Meow_DBCLNR_Support
   function check_table_info( $table_name )
 	{
     // Remove the prefix (to original the real table name)
-    if ( strpos( $table_name, $this->prefix ) === 0 ) {
-      $table_name = substr( $table_name, strlen( $this->prefix ) );
+    if ( strpos( $table_name, $this->core->prefix ) === 0 ) {
+      $table_name = substr( $table_name, strlen( $this->core->prefix ) );
     }
     return $this->check_support( $table_name, $this->get_table_to_plugin(), 'table' );
 	}

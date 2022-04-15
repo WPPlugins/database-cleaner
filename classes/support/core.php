@@ -10,15 +10,19 @@ class Meow_DBCLNR_Support_Core {
 
     add_filter( 'dbclnr_table_to_plugin', array( $this, 'core_table_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_table_to_plugin', array( $this, 'manual_table_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_table_to_plugin', array( $this, 'user_table_to_plugin' ), 10, 1 );
 
     add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'core_post_type_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'manual_post_type_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'user_post_type_to_plugin' ), 10, 1 );
 
     add_filter( 'dbclnr_option_to_plugin', array( $this, 'core_option_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_option_to_plugin', array( $this, 'manual_option_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_option_to_plugin', array( $this, 'user_option_to_plugin' ), 10, 1 );
 
     add_filter( 'dbclnr_cron_to_plugin', array( $this, 'core_cron_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_cron_to_plugin', array( $this, 'manual_cron_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_cron_to_plugin', array( $this, 'user_cron_to_plugin' ), 10, 1 );
 
     add_filter( 'dbclnr_check_support_for_option', array( $this, 'check_support_for_option' ), 10, 3 );
 	}
@@ -28,6 +32,32 @@ class Meow_DBCLNR_Support_Core {
       $this->theme_slug = get_option( 'stylesheet' );
     }
     return $this->theme_slug;
+  }
+
+  function user_item_to_plugin( $items, $itemType ) {
+    $custom = get_option( "dbclnr_{$itemType}_usedby", [] );
+    foreach ( $custom as $info ) {
+      $item = $info['item'];
+      $items[$item] = isset( $items[$item] ) ? $items[$item] : [];
+      $items[$item][] = [ 'plugin' => $info['name'], 'slugs' => [ $info['slug'] ], 'native' => true, 'custom' => true ];
+    }
+    return $items;
+  }
+
+  function user_table_to_plugin( $tables ) {
+    return $this->user_item_to_plugin( $tables, 'table' );
+  }
+
+  function user_post_type_to_plugin( $tables ) {
+    return $this->user_item_to_plugin( $tables, 'post_type' );
+  }
+
+  function user_option_to_plugin( $tables ) {
+    return $this->user_item_to_plugin( $tables, 'option' );
+  }
+
+  function user_cron_to_plugin( $tables ) {
+    return $this->user_item_to_plugin( $tables, 'cron' );
   }
 
   function core_table_to_plugin( $tables ) {
@@ -142,9 +172,9 @@ class Meow_DBCLNR_Support_Core {
     }
     $theme = str_replace( 'theme_mods_', '', $option );
     if ( $theme === $this->get_theme_slug() ) {
-      return [ 'status' => 'ok', 'message' => "Theme Customizer" ];
+      return [ 'status' => 'ok', 'usedBy' => "Theme Customizer" ];
     }
-    return [ 'status' => 'warn', 'message' => "Theme Customizer" ];
+    return [ 'status' => 'warn', 'usedBy' => "Theme Customizer" ];
   }
 
 }

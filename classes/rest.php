@@ -834,7 +834,7 @@ class Meow_DBCLNR_Rest
 		}
 		$post_type = null;
 		$post_status = null;
-		$param = $this->get_item_param($item);
+		$param = $this->get_item_param( $item );
 		if ( !$param ) {
 			return false;
 		}
@@ -844,7 +844,7 @@ class Meow_DBCLNR_Rest
 		return $this->core->get_entry_count( $post_type, $post_status, $age_threshold );
 	}
 
-	protected function get_item_param ( $item ) {
+	protected function get_item_param( $item ) {
 		$param = null;
 		if ( strpos($item, 'list_post_types_') === 0 ) {
 			$param = [
@@ -876,7 +876,7 @@ class Meow_DBCLNR_Rest
 		return $data;
 	}
 
-	protected function add_post_type_info_data ( $list ) {
+	protected function add_post_type_info_data( $list ) {
 		$data = array();
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
@@ -886,7 +886,7 @@ class Meow_DBCLNR_Rest
 		return $data;
 	}
 
-	protected function add_option_info ( $list ) {
+	protected function add_option_info( $list ) {
 		$data = array();
 		foreach ( $list as $item ) {
 			$data[] = array_merge( $item, [
@@ -896,7 +896,7 @@ class Meow_DBCLNR_Rest
 		return $data;
 	}
 
-	protected function add_cron_info ( $list ) {
+	protected function add_cron_info( $list ) {
 		$data = array();
 		foreach ( $list as $jobs ) {
 			$data[] = array_merge( $jobs, [
@@ -906,7 +906,7 @@ class Meow_DBCLNR_Rest
 		return $data;
 	}
 
-	protected function is_finished ( $affected ) {
+	protected function is_finished( $affected ) {
 		$limit = $this->admin->get_bulk_delete_threshold();
 		return $affected < $limit;
 	}

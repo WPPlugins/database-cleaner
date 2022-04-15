@@ -8,12 +8,12 @@ class Meow_DBCLNR_Support_MeowApps {
 
   function check_support_for_option_for( $plugin, $pluginName, $active_plugins ) {
     if ( in_array( $plugin, $active_plugins ) ) {
-      return [ 'status' => 'ok', 'message' => $pluginName ];
+      return [ 'status' => 'ok', 'usedBy' => $pluginName ];
     }
     if ( in_array( $plugin . '-pro', $active_plugins ) ) {
-      return [ 'status' => 'ok', 'message' => $pluginName ];
+      return [ 'status' => 'ok', 'usedBy' => $pluginName ];
     }
-    return [ 'status' => 'warn', 'message' => $pluginName ];
+    return [ 'status' => 'warn', 'usedBy' => $pluginName ];
   }
 
   function check_support_for_option( $status, $option, $active_plugins ) {
@@ -36,7 +36,7 @@ class Meow_DBCLNR_Support_MeowApps {
       return $this->check_support_for_option_for( 'media-cleaner', 'Media Cleaner', $active_plugins );
     }
     if ( substr( $option, 0, 9 ) === "meowapps_" ) {
-      return [ 'status' => 'ok', 'message' => 'Meow Apps' ];
+      return [ 'status' => 'ok', 'usedBy' => 'Meow Apps' ];
     }
     return $status;
   }

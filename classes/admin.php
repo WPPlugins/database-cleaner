@@ -43,6 +43,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'rest_url' => rest_url(),
 			'plugin_url' => DBCLNR_URL,
 			'prefix' => DBCLNR_PREFIX,
+			'db_prefix' => $this->core->prefix,
 			'domain' => DBCLNR_DOMAIN,
 			'is_pro' => class_exists( 'MeowPro_DBCLNR_Core' ),
 			'is_registered' => !!$this->is_registered(),
@@ -74,10 +75,10 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_db_sizes' => [],
 			'dbclnr_db_sizes_limit' => 10,
 			'dbclnr_list_post_types_limit' => 10,
-			'dbclnr_post_types_usedby' => [],
-			'dbclnr_options_usedby' => [],
-			'dbclnr_tables_usedby' => [],
-			'dbclnr_cron_jobs_usedby' => [],
+			'dbclnr_post_type_usedby' => [],
+			'dbclnr_option_usedby' => [],
+			'dbclnr_table_usedby' => [],
+			'dbclnr_cron_job_usedby' => [],
 		];
 
 		// Clean Style Options for All Items
@@ -262,17 +263,17 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function valid_deletable_table_name( $table_name ) {
 		$data = apply_filters( 'dbclnr_check_table_info', $table_name, null );
-		return strtolower($data['message']) !== 'wordpress';
+		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
 	function valid_deletable_option_name( $option_name ) {
 		$data = apply_filters( 'dbclnr_check_option_info', $option_name, null );
-		return strtolower($data['message']) !== 'wordpress';
+		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
 	function valid_deletable_cron_name( $option_name ) {
 		$data = apply_filters( 'dbclnr_check_cron_info', $option_name, null );
-		return strtolower($data['message']) !== 'wordpress';
+		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
 	function update_db_sizes( $db_sizes ) {

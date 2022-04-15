@@ -11,9 +11,9 @@ class Meow_DBCLNR_Support_Litespeed {
       return $status;
     }
     if ( in_array( 'litespeed-cache', $active_plugins ) ) {
-      return [ 'status' => 'ok', 'message' => "Litespeed" ];
+      return [ 'status' => 'ok', 'usedBy' => "Litespeed" ];
     }
-    return [ 'status' => 'warn', 'message' => "Litespeed" ];
+    return [ 'status' => 'warn', 'usedBy' => "Litespeed" ];
   }
 
 }
