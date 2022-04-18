@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 0.3.8
+Stable tag: 0.3.9
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,12 +45,16 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.3.9 (2022/04/18) =
+* Fix: Removed some warnings on the PHP side which were sometimes breaking the asynchronous requests.
+* Add: We can now copy/paste the whole customized data related to Used By.
+* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
+
 = 0.3.8 (2022/04/15) =
 * Add: Sort by name, size, used by, etc.
 * Add: Search for name, used by, etc.
 * Fix: There was an issue with the count for transients.
 * Update: Better filters, improved UI.
-* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
 
 = 0.3.7 (2022/04/13) =
 * Add: User can now choose a plugin for the "Used By" column.

@@ -99,10 +99,11 @@ class Meow_DBCLNR_Support
           if ( is_array( $plugin ) ) {
             foreach ( $plugin['slugs'] as $slug ) {
               if ( in_array( $slug, $active_plugins ) ) {
-                $status = [ 'status' => 'ok', 'usedBy' => $plugin['plugin'], 'custom' => $plugin['custom'] ];
-                if ( isset( $plugin['custom'] ) ) {
-                  $status['custom'] = $plugin['custom'];
-                }
+                $status = [
+                  'status' => 'ok', 
+                  'usedBy' => $plugin['plugin'],
+                  'custom' => isset( $plugin['custom'] ) ? $plugin['custom'] : null
+                ];
                 $hasFound = true;
                 break;
               }
@@ -114,7 +115,11 @@ class Meow_DBCLNR_Support
         }
       }
       if ( !$hasFound ) {
-        $status = [ 'status' => 'warn', 'usedBy' => $main_plugin['plugin'], 'custom' => $plugin['custom'] ];
+        $status = [ 
+          'status' => 'warn',
+          'usedBy' => $main_plugin['plugin'],
+          'custom' => isset( $main_plugin['custom'] ) ? $main_plugin['custom'] : null
+        ];
       }
     }
 
