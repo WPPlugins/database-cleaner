@@ -5,6 +5,21 @@ ACF Pro|acf_pro_license|advanced-custom-fields
 Database Cleaner|dbclnr_db_sizes|database-cleaner
 Database Cleaner|dbclnr_rating_date|database-cleaner
 
+#E
+Elementor|elementor_version|elementor
+Elementor|elementor_controls_usage|elementor
+Elementor|_elementor_global_css|elementor
+Elementor|elementor_active_kit|elementor
+Elementor|_elementor_assets_data|elementor
+Elementor|elementor_scheme_color-picker|elementor
+Elementor|elementor_remote_info_feed_data|elementor
+Elementor|elementor_onboarded|elementor
+Elementor|elementor_install_history|elementor
+Elementor|elementor_events_db_version|elementor
+
+#F
+Freemius SDK|fs_accounts|*
+
 #W
 
 WooCommerce|woocommerce_refund_returns_page_id|woocommerce

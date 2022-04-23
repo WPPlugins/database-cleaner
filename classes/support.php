@@ -98,7 +98,7 @@ class Meow_DBCLNR_Support
           $main_plugin = ( empty( $main_plugin ) || isset( $plugin['native']) ) ? $plugin : $main_plugin;
           if ( is_array( $plugin ) ) {
             foreach ( $plugin['slugs'] as $slug ) {
-              if ( in_array( $slug, $active_plugins ) ) {
+              if ( $slug === '*' || in_array( $slug, $active_plugins ) ) {
                 $status = [
                   'status' => 'ok', 
                   'usedBy' => $plugin['plugin'],
