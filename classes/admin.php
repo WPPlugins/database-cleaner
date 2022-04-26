@@ -223,7 +223,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function delete_table( $table_name ) {
 		global $wpdb;
-		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`;" );
+		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$this->core->prefix}{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}
@@ -232,7 +232,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function optimize_table( $table_name ) {
 		global $wpdb;
-		$result = $wpdb->query( "OPTIMIZE TABLE `{$table_name}`;" );
+		$result = $wpdb->query( "OPTIMIZE TABLE `{$this->core->prefix}{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}
@@ -258,11 +258,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function valid_table_name( $table_name ) {
 		$tables = array_column( $this->get_db_tables(), 'table' );
-		return in_array( $table_name, $tables, true );
+		return in_array( $this->core->prefix . $table_name, $tables, true );
 	}
 
 	function valid_deletable_table_name( $table_name ) {
-		$data = apply_filters( 'dbclnr_check_table_info', $table_name, null );
+		$data = apply_filters( 'dbclnr_check_table_info', $this->core->prefix . $table_name, null );
 		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 

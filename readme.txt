@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,7 +45,7 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.4.0 (2022/04/24) =
+= 0.4.1 (2022/04/24) =
 * Add: Support for item used by frameworks.
 * Fix: Better support for Elementor.
 * Update: Lot of UI enhancements. More to come next week!
