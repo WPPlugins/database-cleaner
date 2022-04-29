@@ -1,9 +1,24 @@
 #A
 ACF Pro|acf_pro_license|advanced-custom-fields
 
+#B
+Blocksy Companion|blocksy_ext_local_google_fonts_settings|blocksy-companion
+Blocksy Companion|blocksy_google_fonts|blocksy-companion
+
 #D
 Database Cleaner|dbclnr_db_sizes|database-cleaner
 Database Cleaner|dbclnr_rating_date|database-cleaner
+Divi Builder|et_bfb_settings|divi-builder
+Divi Builder|et_divi_builder_plugin|divi-builder
+Divi Builder|et_safe_mode_plugins_allowlist|divi-builder
+Divi Builder|_et_builder_da_feature_cache|divi-builder
+Divi Builder|et_pb_builder_options|divi-builder
+Divi Builder|et_support_site_id|divi-builder
+Divi Builder|et_account_status_last_checked|divi-builder
+Divi Builder|et_support_center_setup_done|divi-builder
+Divi Builder|et_account_status|divi-builder
+Divi Builder|et_core_version|divi-builder
+Divi Builder|et_support_center_installed|divi-builder
 
 #E
 Elementor|elementor_version|elementor
@@ -20,8 +35,19 @@ Elementor|elementor_events_db_version|elementor
 #F
 Freemius SDK|fs_accounts|*
 
-#W
+#N
+Nextend Social Login|nsl_google|nextend-facebook-connect
+Nextend Social Login|nsl_apple|nextend-facebook-connect
+Nextend Social Login|nsl_facebook|nextend-facebook-connect
 
+#R
+Real Cookie Banner|external_updates-real-cookie-banner-pro|index
+Real Cookie Banner|rpm-wpc-announcements_real-cookie-banner|index
+
+#U
+UpdraftPlus|updraft_backup_history|updraftplus
+
+#W
 WooCommerce|woocommerce_refund_returns_page_id|woocommerce
 WooCommerce|woocommerce_inbox_variant_assignment|woocommerce
 WooCommerce|wc_remote_inbox_notifications_wca_updated|woocommerce
@@ -39,7 +65,10 @@ WooCommerce|widget_woocommerce_recent_reviews|woocommerce
 WooCommerce|widget_woocommerce_rating_filter|woocommerce
 WooCommerce|wc_remote_inbox_notifications_specs|woocommerce
 WooCommerce|wc_remote_inbox_notifications_stored_state|woocommerce
-
-
-
-WP Retina 2x|wr2x_rating_date|wp-retina-2x
+WooCommerce|woocommerce_task_list_completed_lists|woocommerce
+WP Cerber Security|cerber_settings|wp-cerber
+WP-Optimize|wp-optimize-settings|wp-optimize
+WP-Optimize|wp-optimize-auto|wp-optimize
+WP-Optimize|wp-optimize-settings|wp-optimize
+WP-Optimize|wp-optimize-retention-enabled|wp-optimize
+WP-Optimize|wp-optimize-retention-period|wp-optimize

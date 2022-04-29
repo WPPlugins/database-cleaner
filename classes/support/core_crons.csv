@@ -3,6 +3,7 @@ delete_expired_transients
 wp_site_health_scheduled_check
 wp_scheduled_auto_draft_delete
 recovery_mode_clean_expired_keys
+upgrader_scheduled_cleanup
 wp_privacy_delete_old_export_files
 wp_https_detection
 update_network_counts
