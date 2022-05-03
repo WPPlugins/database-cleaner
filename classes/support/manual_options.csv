@@ -1,5 +1,14 @@
+#0-9
+301 Redirects Pro|wf301_options|301-redirects
+301 Redirects Pro|wf_licensing_wf301|301-redirects
+301 Redirects Pro|wf301-linkhero|301-redirects
+301 Redirects Pro|wf301_meta|301-redirects
+301 Redirects Pro|wf301_permalinks|301-redirects
+301 Redirects Pro|wf301_notices|301-redirects
+
 #A
 ACF Pro|acf_pro_license|advanced-custom-fields
+Advanced Database Cleaner|aDBc_security_folder_code|advanced-db-cleaner
 
 #B
 Blocksy Companion|blocksy_ext_local_google_fonts_settings|blocksy-companion
@@ -46,8 +55,12 @@ Real Cookie Banner|rpm-wpc-announcements_real-cookie-banner|index
 
 #U
 UpdraftPlus|updraft_backup_history|updraftplus
+UpdraftPlus|updraft_lock_wpo_page_cache_preloader_creating_tasks|updraftplus
+UpdraftPlus|updraft_lock_wpo_minify_preloader_creating_tasks|updraftplus
+UpdraftPlus|updraft_lock_wpo_cache_preloader_creating_tasks|updraftplus
 
 #W
+WooCommerce|woocommerce_analytics_enabled|woocommerce
 WooCommerce|woocommerce_refund_returns_page_id|woocommerce
 WooCommerce|woocommerce_inbox_variant_assignment|woocommerce
 WooCommerce|wc_remote_inbox_notifications_wca_updated|woocommerce
@@ -66,9 +79,21 @@ WooCommerce|widget_woocommerce_rating_filter|woocommerce
 WooCommerce|wc_remote_inbox_notifications_specs|woocommerce
 WooCommerce|wc_remote_inbox_notifications_stored_state|woocommerce
 WooCommerce|woocommerce_task_list_completed_lists|woocommerce
+WooCommerce|wc_blocks_surface_cart_checkout_probability|woocommerce
 WP Cerber Security|cerber_settings|wp-cerber
 WP-Optimize|wp-optimize-settings|wp-optimize
 WP-Optimize|wp-optimize-auto|wp-optimize
 WP-Optimize|wp-optimize-settings|wp-optimize
 WP-Optimize|wp-optimize-retention-enabled|wp-optimize
 WP-Optimize|wp-optimize-retention-period|wp-optimize
+WP-Optimize|wp-optimize-installed-for|wp-optimize
+WP-Optimize|wp-optimize-schedule-type|wp-optimize
+WP-Optimize|wp-optimize-dismiss_dash_notice_until|wp-optimize
+WP-Optimize|wp-optimize-schedule|wp-optimize
+WP-Optimize|wp-optimize-last-optimized|wp-optimize
+WP-Optimize|wp-optimize-enable-admin-menu|wp-optimize
+WP-Optimize|wp-optimize-is_gzip_compression_enabled|wp-optimize
+WP-Optimize|wp-optimize-install-or-update-notice-version|wp-optimize
+WP-Optimize|wp-optimize-total-cleaned|wp-optimize
+WP-Optimize|wp-optimize-corrupted-tables-count|wp-optimize
+WP-Optimize|wp-optimize-installed-for|wp-optimize

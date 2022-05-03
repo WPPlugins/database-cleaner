@@ -48,6 +48,7 @@ default_post_format
 default_role
 disallowed_keys
 finished_splitting_shared_terms
+finished_updating_comment_type
 fresh_site
 gmt_offset
 hack_file

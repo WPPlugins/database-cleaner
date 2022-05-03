@@ -72,7 +72,7 @@ class Meow_DBCLNR_Support
     if ( $this->active_plugins === null ) {
       $this->active_plugins = (array)get_option( 'active_plugins', [] );
       foreach ( $this->active_plugins as &$plugin ) {
-        $plugin = str_replace( '-pro', '', dirname( $plugin ) );
+        $plugin = preg_replace( '/\-pro$/', '', dirname( $plugin ) );
       }
     }
     return $this->active_plugins;

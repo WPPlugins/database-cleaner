@@ -1,3 +1,9 @@
+#0-9
+301 Redirects Pro|wf301_redirect_logs|301-redirects
+301 Redirects Pro|wf301_404_logs|301-redirects
+301 Redirects Pro|wf301_linkhero|301-redirects
+301 Redirects Pro|wf301_redirect_rules|301-redirects
+
 #B
 
 BlogVault|bv_activities_store|blogvault-real-time-backup
@@ -22,14 +28,15 @@ Hustle|hustle_modules_meta|hustle,hustle-pro
 Instagram Feed|sbi_instagram_post|instagram-feed,instagram-feed-pro
 
 #M
-
 Media Cleaner|mclean_scan|media-cleaner,media-cleaner-pro
 Media Cleaner|mclean_refs|media-cleaner,media-cleaner-pro
 
 #N
+Ninja Forms|nf3_objects|ninja-forms
+Ninja Forms|nf3_object_meta|ninja-forms
+Ninja Forms|nf3_relationships|ninja-forms
 
 #P
-
 Photo Engine|lrsync|wplr-sync
 Photo Engine|lrsync_meta|wplr-sync
 Photo Engine|lrsync_relations|wplr-sync
@@ -39,6 +46,7 @@ Photo Engine|lrsync_collections|wplr-sync
 Rank Math SEO|rank_math_404_logs|seo-by-rank-math
 
 #S
+SEOPress|seopress_significant_keywords|seopress
 
 #W
 
