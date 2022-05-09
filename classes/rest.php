@@ -82,6 +82,14 @@ class Meow_DBCLNR_Rest
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
 				'callback' => array( $this, 'rest_options' ),
 			) );
+			register_rest_route( $this->namespace, '/option_value', array(
+				'methods' => 'GET',
+				'permission_callback' => array( $this->core, 'can_access_settings' ),
+				'callback' => array( $this, 'rest_option_value' ),
+				'args' => array(
+					'option_name' => array( 'required' => true ),
+				)
+			) );
 			register_rest_route( $this->namespace, '/delete_options', array(
 				'methods' => 'POST',
 				'permission_callback' => array( $this->core, 'can_access_settings' ),
@@ -363,6 +371,17 @@ class Meow_DBCLNR_Rest
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
+		], 200 );
+	}
+
+	function rest_option_value( $request ) {
+		$option_name = sanitize_text_field( $request->get_param('option_name') );
+		if ( !$option_name ) {
+			return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing the option name parameter.' ], 400 );
+		}
+		return new WP_REST_Response( [
+			'success' => true,
+			'data' => $this->admin->get_option_value( $option_name ),
 		], 200 );
 	}
 

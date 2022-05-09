@@ -184,6 +184,17 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
+	function get_option_value( $option_name ) {
+		global $wpdb;
+		$result = $wpdb->get_results( $wpdb->prepare( "
+				SELECT option_value
+				FROM $wpdb->options
+				WHERE option_name = %s
+			", $option_name ) );
+
+		return $result;
+	}
+
 	function delete_options( $option_names ) {
 		global $wpdb;
 		$placeholder = array_fill( 0, count( $option_names ), '%s' );
