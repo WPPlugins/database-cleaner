@@ -81,7 +81,7 @@ class Meow_DBCLNR_Support
   function check_support( $item_name, $support_table, $kind = 'table' ) {
     $active_plugins = $this->get_active_plugins_list();
     $status = [ 'status' => 'n/a', 'usedBy' => "" ];
-    if ( array_key_exists( $item_name, $support_table ) ) {
+    if ( key_exists( $item_name, $support_table ) ) {
       $plugins = $support_table[$item_name];
       if ( $plugins === 'WP' ) {
         $status = [ 'status' => 'ok', 'usedBy' => "WordPress" ];

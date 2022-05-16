@@ -8,31 +8,69 @@ class Meow_DBCLNR_Support_Core {
     new Meow_DBCLNR_Support_Litespeed();
     new Meow_DBCLNR_Support_MeowApps();
 
+    // WordPress Data
     add_filter( 'dbclnr_table_to_plugin', array( $this, 'core_table_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_table_to_plugin', array( $this, 'manual_table_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_table_to_plugin', array( $this, 'user_table_to_plugin' ), 10, 1 );
-
     add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'core_post_type_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'manual_post_type_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'user_post_type_to_plugin' ), 10, 1 );
-
     add_filter( 'dbclnr_option_to_plugin', array( $this, 'core_option_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_option_to_plugin', array( $this, 'manual_option_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_option_to_plugin', array( $this, 'user_option_to_plugin' ), 10, 1 );
-
     add_filter( 'dbclnr_cron_to_plugin', array( $this, 'core_cron_to_plugin' ), 10, 1 );
-    add_filter( 'dbclnr_cron_to_plugin', array( $this, 'manual_cron_to_plugin' ), 10, 1 );
+
+    // Common Plugins Data
+    add_filter( 'dbclnr_table_to_plugin', array( $this, 'common_table_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'common_post_type_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_option_to_plugin', array( $this, 'common_option_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_cron_to_plugin', array( $this, 'common_cron_to_plugin' ), 10, 1 );
+
+    // User Data: Set by the user through the "Used By" modal
+    add_filter( 'dbclnr_table_to_plugin', array( $this, 'user_table_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_post_type_to_plugin', array( $this, 'user_post_type_to_plugin' ), 10, 1 );
+    add_filter( 'dbclnr_option_to_plugin', array( $this, 'user_option_to_plugin' ), 10, 1 );
     add_filter( 'dbclnr_cron_to_plugin', array( $this, 'user_cron_to_plugin' ), 10, 1 );
 
-    add_filter( 'dbclnr_check_support_for_option', array( $this, 'check_support_for_option' ), 10, 3 );
+    // Additional checks
+    add_filter( 'dbclnr_check_support_for_option', array( $this, 'check_support_for_option_theme_mods' ), 10, 3 );
 	}
 
-  function get_theme_slug() {
-    if ( empty( $this->theme_slug ) ) {
-      $this->theme_slug = get_option( 'stylesheet' );
+/* #region WordPress Data */
+
+  function core_table_to_plugin( $tables ) {
+    // That's not very optimized yet but for now that will be okay.
+    $lines = file( dirname( __FILE__ ) . '/core_tables.csv', FILE_IGNORE_NEW_LINES );
+    foreach ( $lines as $line ) {
+      $tables[$line] = "WP";
     }
-    return $this->theme_slug;
+    return $tables;
   }
+
+  function core_post_type_to_plugin( $post_types ) {
+    // That's not very optimized yet but for now that will be okay.
+    $lines = file( dirname( __FILE__ ) . '/core_post_types.csv', FILE_IGNORE_NEW_LINES );
+    foreach ( $lines as $line ) {
+      $post_types[$line] = "WP";
+    }
+    return $post_types;
+  }
+
+  function core_option_to_plugin( $options ) {
+    // That's not very optimized yet but for now that will be okay.
+    $lines = file( dirname( __FILE__ ) . '/core_options.csv', FILE_IGNORE_NEW_LINES );
+    foreach ( $lines as $line ) {
+      $options[$line] = "WP";
+    }
+    return $options;
+  }
+
+  function core_cron_to_plugin( $crons ) {
+    // That's not very optimized yet but for now that will be okay.
+    $lines = file( dirname( __FILE__ ) . '/core_crons.csv', FILE_IGNORE_NEW_LINES );
+    foreach ( $lines as $line ) {
+      $crons[$line] = "WP";
+    }
+    return $crons;
+  }
+
+/* #endregion */
+
+/* #region User Data */
 
   function user_item_to_plugin( $items, $itemType ) {
     $custom = get_option( "dbclnr_{$itemType}_usedby", [] );
@@ -59,20 +97,15 @@ class Meow_DBCLNR_Support_Core {
   function user_cron_to_plugin( $tables ) {
     return $this->user_item_to_plugin( $tables, 'cron' );
   }
+  
+/* #endregion */
 
-  function core_table_to_plugin( $tables ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/core_tables.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      $tables[$line] = "WP";
-    }
-    return $tables;
-  }
+/* #region Common Plugins Data */
 
-  function manual_table_to_plugin( $tables ) {
+  function common_table_to_plugin( $tables ) {
     // That's not very optimized yet but for now that will be okay.
 
-    $lines = file( dirname( __FILE__ ) . '/manual_tables.csv', FILE_IGNORE_NEW_LINES );
+    $lines = file( dirname( __FILE__ ) . '/common_tables.csv', FILE_IGNORE_NEW_LINES );
     foreach ( $lines as $line ) {
       if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
         list( $plugin, $table, $slugs ) = explode( '|', $line, 3 );
@@ -87,18 +120,9 @@ class Meow_DBCLNR_Support_Core {
     return $tables;
   }
 
-  function core_post_type_to_plugin( $post_types ) {
+  function common_post_type_to_plugin( $post_types ) {
     // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/core_post_types.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      $post_types[$line] = "WP";
-    }
-    return $post_types;
-  }
-
-  function manual_post_type_to_plugin( $post_types ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/manual_post_types.csv', FILE_IGNORE_NEW_LINES );
+    $lines = file( dirname( __FILE__ ) . '/common_post_types.csv', FILE_IGNORE_NEW_LINES );
     foreach ( $lines as $line ) {
       if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
         list( $plugin, $post_type, $slugs ) = explode( '|', $line, 3 );
@@ -113,18 +137,9 @@ class Meow_DBCLNR_Support_Core {
     return $post_types;
   }
 
-  function core_option_to_plugin( $options ) {
+  function common_option_to_plugin( $options ) {
     // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/core_options.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      $options[$line] = "WP";
-    }
-    return $options;
-  }
-
-  function manual_option_to_plugin( $options ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/manual_options.csv', FILE_IGNORE_NEW_LINES );
+    $lines = file( dirname( __FILE__ ) . '/common_options.csv', FILE_IGNORE_NEW_LINES );
     foreach ( $lines as $line ) {
       if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
         list( $plugin, $option, $slugs ) = explode( '|', $line, 3 );
@@ -139,18 +154,9 @@ class Meow_DBCLNR_Support_Core {
     return $options;
   }
 
-  function core_cron_to_plugin( $crons ) {
+  function common_cron_to_plugin( $crons ) {
     // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/core_crons.csv', FILE_IGNORE_NEW_LINES );
-    foreach ( $lines as $line ) {
-      $crons[$line] = "WP";
-    }
-    return $crons;
-  }
-
-  function manual_cron_to_plugin( $crons ) {
-    // That's not very optimized yet but for now that will be okay.
-    $lines = file( dirname( __FILE__ ) . '/manual_crons.csv', FILE_IGNORE_NEW_LINES );
+    $lines = file( dirname( __FILE__ ) . '/common_crons.csv', FILE_IGNORE_NEW_LINES );
     foreach ( $lines as $line ) {
       if ( !empty($line) && $line[0] !== '#' && strlen( $line ) > 8 ) {
         list( $plugin, $cron, $slugs ) = explode( '|', $line, 3 );
@@ -165,7 +171,16 @@ class Meow_DBCLNR_Support_Core {
     return $crons;
   }
 
-  function check_support_for_option( $status, $option, $active_plugins ) {
+/* endregion */
+
+  function get_theme_slug() {
+    if ( empty( $this->theme_slug ) ) {
+      $this->theme_slug = get_option( 'stylesheet' );
+    }
+    return $this->theme_slug;
+  }
+
+  function check_support_for_option_theme_mods( $status, $option, $active_plugins ) {
     // Theme Mods (Customizer Options)
     if ( substr( $option, 0, 11 ) !== "theme_mods_" ) {
       return $status;

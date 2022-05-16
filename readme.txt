@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 
 Clean your database for real, whatever its size is, while focusing on what can make it faster.
 
@@ -45,9 +45,14 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.4.5 (2022/05/16) =
+* Update: Better handling of the Used By column with support of regexp.
+* Update: Little UI enhancements to avoid extra clicks.
+* Fix: Retrieve better option value for the modal.
+* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
+
 = 0.4.4 (2022/05/10) =
 * Add: We can now check what is the data stored by an option.
-* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
 
 = 0.4.3 (2022/05/03) =
 * Fix: Better UI for handling the Used By.
