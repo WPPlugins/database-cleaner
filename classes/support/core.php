@@ -56,6 +56,11 @@ class Meow_DBCLNR_Support_Core {
     foreach ( $lines as $line ) {
       $options[$line] = "WP";
     }
+
+    // Additional options which need the DB prefix in front of it
+    global $wpdb;
+    $options[$wpdb->prefix . "user_roles"] = "WP";
+
     return $options;
   }
 
