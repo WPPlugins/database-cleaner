@@ -837,6 +837,7 @@ class Meow_DBCLNR_Rest
 				$auto_clean_items[] = [
 					'item' => $item['item'],
 					'name' => $item['name'],
+					'count' => (int)$count,
 					'times' => ceil( $count / $bulk_batch_size ),
 				];
 			}
@@ -860,7 +861,7 @@ class Meow_DBCLNR_Rest
 		if ( $param['var'] === 'post_type' ) {
 			$post_type = $param['value'];
 		}
-		return $this->core->get_entry_count( $post_type, $post_status, $age_threshold );
+		return (int)$this->core->get_entry_count( $post_type, $post_status, $age_threshold );
 	}
 
 	protected function get_item_param( $item ) {

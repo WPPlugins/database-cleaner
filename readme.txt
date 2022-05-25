@@ -3,9 +3,9 @@ Contributors: TigrouMeow
 Tags: database, db, clean, cleaner, optimize, table, orphan, draft
 Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
-Tested up to: 5.9.3
+Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 0.4.6
+Stable tag: 0.4.7
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -45,10 +45,14 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.4.7 (2022/05/25) =
+* Update: Lot of little UI enhancements.
+* Update: Additional support for other plugins.
+* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
+
 = 0.4.6 (2022/05/19) =
 * Fix: The handling of the _user_roles option was wrong.
 * Update: Icons have been updated; the trash means some data will be removed, while the cross means the item will be entirely removed (in a case of a table, it means it will be dropped).
-* Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
 
 = 0.4.5 (2022/05/16) =
 * Update: Better handling of the Used By column with support of regexp.
