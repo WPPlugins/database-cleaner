@@ -178,6 +178,32 @@ class Meow_DBCLNR_Core
 		return $data;
 	}
 
+	function get_core_entry_counts( $list ) {
+		$age_threshold = get_option( 'dbclnr_aga_threshold', '7 days' );
+		$age_threshold = $age_threshold === 'none' ? 0 : $age_threshold;
+		$list = $this->add_clean_style_data( $list );
+		$counts = [];
+		foreach ( $list as $data ) {
+			if ( $data['clean_style'] !== 'auto' ) continue;
+			$counts[] = [
+				'item' => $data['item'],
+				'count' => Meow_DBCLNR_Queries::{Meow_DBCLNR_Queries::$COUNT[$data['item']]}($age_threshold),
+			];
+		}
+		return $counts;
+	}
+
+	function add_clean_style_data ( $list ) {
+		$options = $this->admin->get_all_options();
+		$data = array();
+		foreach ( $list as $item ) {
+			$data[] = array_merge( $item, [
+				'clean_style' => $options[ 'dbclnr_' . $item['item'] . '_clean_style' ]
+			] );
+		}
+		return $data;
+	}
+
 	function log( $data = null ) {
 		$this->logs_directory_check();
 		$fh = @fopen( $this->log_file_path, 'a' );

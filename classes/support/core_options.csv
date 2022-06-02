@@ -10,6 +10,7 @@ _transient_timeout_global_styles_twentytwentytwo
 active_plugins
 admin_email
 admin_email_lifespan
+auto_core_update_notified
 auto_plugin_theme_update_emails
 auto_update_core_dev
 auto_update_core_major

@@ -310,7 +310,7 @@ class Meow_DBCLNR_Rest
 				'item' => 'list_post_types_' . $post_type, 'name' => $post_type
 			];
 		}
-		$data = $this->add_clean_style_data( $list );
+		$data = $this->core->add_clean_style_data( $list );
 		$data = $this->add_post_type_info_data( $data );
 		return new WP_REST_Response( [
 			'success' => true,
@@ -319,7 +319,7 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_posts() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$POSTS );
+		$data = $this->core->add_clean_style_data( Meow_DBCLNR_Items::$POSTS );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -327,7 +327,7 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_posts_metadata() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$POSTS_METADATA );
+		$data = $this->core->add_clean_style_data( Meow_DBCLNR_Items::$POSTS_METADATA );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -335,7 +335,7 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_users() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$USERS );
+		$data = $this->core->add_clean_style_data( Meow_DBCLNR_Items::$USERS );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -343,7 +343,7 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_comments() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$COMMENTS );
+		$data = $this->core->add_clean_style_data( Meow_DBCLNR_Items::$COMMENTS );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -351,7 +351,7 @@ class Meow_DBCLNR_Rest
 	}
 
 	function rest_transients() {
-		$data = $this->add_clean_style_data( Meow_DBCLNR_Items::$TRANSIENTS );
+		$data = $this->core->add_clean_style_data( Meow_DBCLNR_Items::$TRANSIENTS );
 		return new WP_REST_Response( [
 			'success' => true,
 			'data' => $data,
@@ -826,7 +826,7 @@ class Meow_DBCLNR_Rest
 		];
 		$items = [];
 		foreach ( $all_items as $item ) {
-			$items = array_merge( $items, $this->add_clean_style_data( $item ) );
+			$items = array_merge( $items, $this->core->add_clean_style_data( $item ) );
 		}
 
 		$auto_clean_items = [];
@@ -873,17 +873,6 @@ class Meow_DBCLNR_Rest
 			];
 		}
 		return $param;
-	}
-
-	protected function add_clean_style_data ( $list ) {
-		$options = $this->admin->get_all_options();
-		$data = array();
-		foreach ( $list as $item ) {
-			$data[] = array_merge( $item, [
-				'clean_style' => $options[ 'dbclnr_' . $item['item'] . '_clean_style' ]
-			] );
-		}
-		return $data;
 	}
 
 	protected function add_table_info_data ( $list ) {

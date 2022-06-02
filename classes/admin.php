@@ -47,7 +47,21 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'domain' => DBCLNR_DOMAIN,
 			'is_pro' => class_exists( 'MeowPro_DBCLNR_Core' ),
 			'is_registered' => !!$this->is_registered(),
-			'rest_nonce' => wp_create_nonce( 'wp_rest' )
+			'rest_nonce' => wp_create_nonce( 'wp_rest' ),
+			'core' => [
+				'posts' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$POSTS ),
+				'posts_metadata' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$POSTS_METADATA ),
+				'users' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$USERS ),
+				'comments' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$COMMENTS ),
+				'transients' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$TRANSIENTS ),
+			],
+			'core_count' => [
+				'posts' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS ),
+				'posts_metadata' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS_METADATA ),
+				'users' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$USERS ),
+				'comments' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$COMMENTS ),
+				'transients' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$TRANSIENTS ),
+			]
 		], $this->get_all_options() ) );
 	}
 

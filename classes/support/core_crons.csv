@@ -10,3 +10,4 @@ update_network_counts
 wp_version_check
 wp_update_plugins
 wp_update_themes
+wp_update_user_counts
