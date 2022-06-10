@@ -62,30 +62,35 @@ if ( !class_exists( 'MeowCommon_Ratings' ) ) {
 			$html .= '<p style="font-size: 100%;">';
 			$html .= sprintf(
 				// translators: %1$s is a plugin nicename, %2$s is a short url (slug)
-				__( 'You have been using <b>%1$s</b> for some time now. Thank you! Could you kindly share your opinion with me, along with, maybe, features you would like to see implemented? Then, please <a style="font-weight: bold; color: #b926ff;" target="_blank" href="https://wordpress.org/support/plugin/%2$s/reviews/?rate=5#new-post">write a little review</a>. That will also bring me joy and motivation! I will get back to you :)', $this->domain ),
-				$this->nice_name_from_file( $this->mainfile ),
-				$this->nice_short_url_from_file( $this->mainfile )
+				__( '<h2 class="title">You have been using <b>%1$s</b> for some time now! Thank you 💕</h2>Could you take one minute and write a <b>little review</b> for me? That would <b>really</b> bring me joy and motivation 🥰<br />In the review, don\'t hesitate to share your feature requests and remarks. I will try my best!
+					', $this->domain ), $this->nice_name_from_file( $this->mainfile )
 			);
-			$html .= '<p>
-				<form method="post" action="" style="float: right;">
-					<input type="hidden" name="' . $this->prefix . '_never_remind_me" value="true">
-					<input type="submit" name="submit" id="submit" class="button button-red" value="'
-					. __( 'Never remind me!', $this->domain ) . '">
-				</form>
-				<form method="post" action="" style="float: right; margin-right: 10px;">
-					<input type="hidden" name="' . $this->prefix . '_remind_me" value="true">
-					<input type="submit" name="submit" id="submit" class="button button-primary" value="'
-					. __( 'Remind me in a few weeks...', $this->domain ) . '">
-				</form>
-				<form method="post" action="" style="float: right; margin-right: 10px;">
+			$html .= '<div style="padding: 20px 0 12px 0; display: flex; align-items: center;">
+				<a target="_blank" class="button button-primary" style="float: left; margin-right: 10px;" 
+					href="https://wordpress.org/support/plugin/' . $this->nice_short_url_from_file( $this->mainfile ) . '/reviews/?rate=5#new-post">
+					✍🏼 Yes, let\'s write it now!
+				</a>
+				<form method="post" action="" style="margin-right: 10px;">
 					<input type="hidden" name="' . $this->prefix . '_did_it" value="true">
 					<input type="submit" name="submit" id="submit" class="button button-primary" value="'
-					. __( 'Yes, I did it!', $this->domain ) . '">
+					. __( '🥰 I did it', $this->domain ) . '">
+				</form>
+				<div style="flex: auto;"></div>
+				<form method="post" action="" style="margin-right: 10px;">
+					<input type="hidden" name="' . $this->prefix . '_remind_me" value="true">
+					<input type="submit" name="submit" id="submit" class="button button-primary" value="'
+					. __( '⏰ Remind me later', $this->domain ) . '">
+				</form>
+				<form method="post" action="">
+					<input type="hidden" name="' . $this->prefix . '_never_remind_me" value="true">
+					<input type="submit" name="submit" id="submit" class="button-link" style="font-size: small;" value="'
+					. __( 'Hide this', $this->domain ) . '">
 				</form>
 				<div style="clear: both;"></div>
-			</p>';
+			</div>';
 			$html .= '</div>';
 			wp_kses_post( $html );
+			echo $html;
 		}
 
 		function nice_short_url_from_file( $file ) {

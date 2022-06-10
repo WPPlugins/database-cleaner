@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 0.4.8
+Stable tag: 0.4.9
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -45,7 +45,7 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
-= 0.4.8 (2022/06/03) =
+= 0.4.9 (2022/06/03) =
 * Update: Enhanced the loading of the data of the first tab, for a smoother and nicer experience.
 * Update: Additional support for other plugins.
 * Info: I hope that you are really super excited with this plugin. Please let me know with a nice review [here](https://wordpress.org/support/plugin/database-cleaner/). I am also happy to hear your feedback and requests 😌 Thank you!
