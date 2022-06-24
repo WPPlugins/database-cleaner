@@ -58,38 +58,41 @@ if ( !class_exists( 'MeowCommon_Ratings' ) ) {
 				return;
 			}
 			$rating_date = get_option( $this->prefix . '_rating_date' );
-			$html = '<div class="notice notice-success" data-rating-date="' . date( 'Y-m-d', $rating_date ) . '">';
+			$html = wp_kses_post( '<div class="notice notice-success" data-rating-date="' .
+				date( 'Y-m-d', $rating_date ) . '">' );
+			$esc_nice_name = esc_attr( $this->nice_name_from_file( $this->mainfile ) );
+			$esc_short_url = esc_attr( $this->nice_short_url_from_file( $this->mainfile ) );
+			$escaped_prefix = $this->prefix;
 			$html .= '<p style="font-size: 100%;">';
+			// Translators: %1$s is a plugin nicename, %2$s is a short url (slug)
 			$html .= sprintf(
-				// translators: %1$s is a plugin nicename, %2$s is a short url (slug)
 				__( '<h2 class="title">You have been using <b>%1$s</b> for some time now! Thank you 💕</h2>Could you take one minute and write a <b>little review</b> for me? That would <b>really</b> bring me joy and motivation 🥰<br />In the review, don\'t hesitate to share your feature requests and remarks. I will try my best!
-					', $this->domain ), $this->nice_name_from_file( $this->mainfile )
+					', $this->domain ), $esc_nice_name
 			);
-			$html .= '<div style="padding: 20px 0 12px 0; display: flex; align-items: center;">
-				<a target="_blank" class="button button-primary" style="float: left; margin-right: 10px;" 
-					href="https://wordpress.org/support/plugin/' . $this->nice_short_url_from_file( $this->mainfile ) . '/reviews/?rate=5#new-post">
+			$html .= '<div style="padding: 20px 0 12px 0; display: flex; align-items: center;">';
+			$html .= '<a target="_blank" class="button button-primary" style="float: left; margin-right: 10px;" 
+					href="https://wordpress.org/support/plugin/' . $esc_short_url . '/reviews/?rate=5#new-post">
 					✍🏼 Yes, let\'s write it now!
 				</a>
 				<form method="post" action="" style="margin-right: 10px;">
-					<input type="hidden" name="' . $this->prefix . '_did_it" value="true">
+					<input type="hidden" name="' . $escaped_prefix . '_did_it" value="true">
 					<input type="submit" name="submit" id="submit" class="button button-primary" value="'
 					. __( '🥰 I did it', $this->domain ) . '">
 				</form>
 				<div style="flex: auto;"></div>
 				<form method="post" action="" style="margin-right: 10px;">
-					<input type="hidden" name="' . $this->prefix . '_remind_me" value="true">
+					<input type="hidden" name="' . $escaped_prefix . '_remind_me" value="true">
 					<input type="submit" name="submit" id="submit" class="button button-primary" value="'
 					. __( '⏰ Remind me later', $this->domain ) . '">
 				</form>
 				<form method="post" action="">
-					<input type="hidden" name="' . $this->prefix . '_never_remind_me" value="true">
+					<input type="hidden" name="' . $escaped_prefix . '_never_remind_me" value="true">
 					<input type="submit" name="submit" id="submit" class="button-link" style="font-size: small;" value="'
 					. __( 'Hide this', $this->domain ) . '">
 				</form>
 				<div style="clear: both;"></div>
 			</div>';
 			$html .= '</div>';
-			wp_kses_post( $html );
 			echo $html;
 		}
 
