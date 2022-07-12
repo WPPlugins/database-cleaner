@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
