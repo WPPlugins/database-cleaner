@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 0.5.2
+Stable tag: 0.5.3
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -44,6 +44,11 @@ There are other similar cleaners on the market. I used them, but I always felt t
 1. No screenshot yet.
 
 == Changelog ==
+
+= 0.5.3 (2022/07/12) =
+* Fix: There was a little UI issue with the columns.
+* Add: Deep-Cleaning option for Pro.
+* Add: We can now see/check all the data of all Posts through paging (by using the glass magnifier icon).
 
 = 0.5.1 (2022/06/24) =
 * Update: My library Neko UI was improved (that will impact the UI positively).

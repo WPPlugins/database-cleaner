@@ -629,8 +629,16 @@ class Meow_DBCLNR_Queries
 		return get_option( 'dbclnr_bulk_batch_size', 100 );
 	}
 
+	public static function is_deep_deletions_enabled()
+	{
+		return get_option( 'dbclnr_deep_deletions', false ) && class_exists( 'MeowPro_DBCLNR_Queries' );
+	}
+
 	public static function delete_posts_revision( $age_threshold )
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_revision( $age_threshold );
+		}
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
@@ -651,6 +659,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_auto_drafts( $age_threshold )
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_auto_drafts( $age_threshold );
+		}
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
@@ -671,6 +682,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_deleted_posts( $age_threshold )
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_deleted_posts( $age_threshold );
+		}
 		$week_ago = new DateTime('-' . $age_threshold);
 		$limit = self::get_bulk_delete_threshold();
 		global $wpdb;
@@ -691,6 +705,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_orphaned_post_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_orphaned_post_meta();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -717,6 +734,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_duplicated_post_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_duplicated_post_meta();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -745,6 +765,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_oembed_caches_in_post_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_oembed_caches_in_post_meta();
+		}
 		global $wpdb;
 		$count = self::count_posts_metadata_oembed_caches_in_post_meta();
 		if ($count === 0) {
@@ -767,6 +790,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_orphaned_term_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_orphaned_term_meta();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -793,6 +819,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_duplicated_term_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_duplicated_term_meta();
+		}
 		global $wpdb;
 		$count = self::count_posts_metadata_duplicated_term_meta();
 		if ($count === 0) {
@@ -825,6 +854,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_orphaned_term_relationship()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_orphaned_term_relationship();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -852,6 +884,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_posts_metadata_unused_terms()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_posts_metadata_unused_terms();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -878,6 +913,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_users_orphaned_user_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_users_orphaned_user_meta();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -904,6 +942,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_users_duplicated_user_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_users_duplicated_user_meta();
+		}
 		global $wpdb;
 		$count = self::count_users_duplicated_user_meta();
 		if ($count === 0) {
@@ -933,6 +974,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_comments_unapproved_comments()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_comments_unapproved_comments();
+		}
 		global $wpdb;
 		$count = self::count_comments_unapproved_comments();
 		if ($count === 0) {
@@ -955,6 +999,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_comments_spammed_comments()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_comments_spammed_comments();
+		}
 		global $wpdb;
 		$count = self::count_comments_spammed_comments();
 		if ($count === 0) {
@@ -977,6 +1024,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_comments_deleted_comments()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_comments_deleted_comments();
+		}
 		global $wpdb;
 		$count = self::count_comments_deleted_comments();
 		if ($count === 0) {
@@ -999,6 +1049,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_comments_orphaned_comments_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_comments_orphaned_comments_meta();
+		}
 		global $wpdb;
 		$limit = self::get_bulk_delete_threshold();
 		$result = $wpdb->query( $wpdb->prepare(
@@ -1025,6 +1078,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_comments_duplicated_comments_meta()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_comments_duplicated_comments_meta();
+		}
 		global $wpdb;
 		$count = self::count_comments_duplicated_comments_meta();
 		if ($count === 0) {
@@ -1054,6 +1110,9 @@ class Meow_DBCLNR_Queries
 
 	public static function delete_options_transient_options()
 	{
+		if ( self::is_deep_deletions_enabled() ) {
+			return MeowPro_DBCLNR_Queries::delete_options_transient_options();
+		}
 		global $wpdb;
 		$count = self::count_options_transient_options();
 		if ($count === 0) {
