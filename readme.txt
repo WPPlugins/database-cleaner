@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 0.5.3
+Stable tag: 0.5.4
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -45,6 +45,10 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.5.4 (2022/07/19) =
+* Add: Now possible to select a range of checkboxes/items by using SHIFT.
+* Info: You are also welcome to leave a review [here](https://wordpress.org/support/plugin/database-cleaner/).
+
 = 0.5.3 (2022/07/12) =
 * Fix: There was a little UI issue with the columns.
 * Add: Deep-Cleaning option for Pro.
@@ -52,8 +56,6 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 = 0.5.1 (2022/06/24) =
 * Update: My library Neko UI was improved (that will impact the UI positively).
-* Info: Database Cleaner is perfectly stable now 🤟 If you have any feedback, features you miss or anything else, [contact me](https://meowapps.com/contact).
-* Info: You are also welcome to leave a review [here](https://wordpress.org/support/plugin/database-cleaner/).
 
 = 0.4.9 (2022/06/03) =
 * Update: Enhanced the loading of the data of the first tab, for a smoother and nicer experience.
