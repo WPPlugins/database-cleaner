@@ -250,7 +250,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function delete_table( $table_name ) {
 		global $wpdb;
-		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$this->core->prefix}{$table_name}`;" );
+		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}
@@ -259,7 +259,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function optimize_table( $table_name ) {
 		global $wpdb;
-		$result = $wpdb->query( "OPTIMIZE TABLE `{$this->core->prefix}{$table_name}`;" );
+		$result = $wpdb->query( "OPTIMIZE TABLE `{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
 		}

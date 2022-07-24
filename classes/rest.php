@@ -606,7 +606,15 @@ class Meow_DBCLNR_Rest
 		}
 		$invalid_tables = [];
 		foreach ( $tables as $table ) {
-			if ( !$this->admin->valid_table_name( $table ) || !$this->admin->valid_deletable_table_name( $table )) {
+			// Note for Naomi: I am not sure why we need to check for the table existence here.
+			// So for now, I am removing the check.
+			// If we add back, we should at least cache the list of tables though :)
+			
+			// if ( !$this->admin->valid_table_name( $table ) || !$this->admin->valid_deletable_table_name( $table )) {
+			// 	$invalid_tables[] = $table;
+			// }
+
+			if ( !$this->admin->valid_deletable_table_name( $table )) {
 				$invalid_tables[] = $table;
 			}
 		}
@@ -799,9 +807,10 @@ class Meow_DBCLNR_Rest
 
 		$installed_plugins = [];
 		foreach ( $plugins as $path => $data ) {
+			$dir = explode( '/', $path );
 			$installed_plugins[] = [
 				'name' => $data['Name'],
-				'slug' => basename( $path, '.php' ),
+				'slug' => $dir[0],
 			];
 		}
 		return $installed_plugins;
