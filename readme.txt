@@ -3,9 +3,9 @@ Contributors: TigrouMeow
 Tags: database, db, clean, cleaner, optimize, table, orphan, draft
 Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
-Tested up to: 6.0
+Tested up to: 6.0.1
 Requires PHP: 7.0
-Stable tag: 0.5.5
+Stable tag: 0.5.6
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -45,10 +45,15 @@ There are other similar cleaners on the market. I used them, but I always felt t
 
 == Changelog ==
 
+= 0.5.6 (2022/08/04) =
+* Update: Assign Plugin now refreshes the items right away.
+* Update: Assign Plugin now features a filter to associate to plugins faster.
+* Update: Better UX when the plugin is busy.
+* Info: You are also welcome to leave a review [here](https://wordpress.org/support/plugin/database-cleaner/).
+
 = 0.5.5 (2022/07/23) =
 * Fix: Could not delete or optimize tables without prefix.
 * Update: Use a button instead of a link to associate an item with a plugin.
-* Info: You are also welcome to leave a review [here](https://wordpress.org/support/plugin/database-cleaner/).
 
 = 0.5.4 (2022/07/19) =
 * Add: Now possible to select a range of checkboxes/items by using SHIFT.
