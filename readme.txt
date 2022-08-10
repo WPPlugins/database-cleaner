@@ -5,7 +5,7 @@ Donate link: https://meowapps.com/donation/
 Requires at least: 5.0
 Tested up to: 6.0.1
 Requires PHP: 7.0
-Stable tag: 0.5.6
+Stable tag: 0.5.7
 
 Clean and optimize your database, for real! Lot of features, handle oversized databases, built on latest WP and PHP evolutions.
 
@@ -44,6 +44,12 @@ There are other similar cleaners on the market. I used them, but I always felt t
 1. No screenshot yet.
 
 == Changelog ==
+
+= 0.5.7 (2022/08/10) =
+* Fix: It was not possible to select many tables at once.
+* Fix: Assigning a plugin to a specific cron task wasn't working.
+* Add: New plugins support.
+* Update: Little changes in the UI and how it works, should feel natural.
 
 = 0.5.6 (2022/08/04) =
 * Update: Assign Plugin now refreshes the items right away.

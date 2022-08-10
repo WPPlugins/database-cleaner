@@ -92,7 +92,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'dbclnr_post_type_usedby' => [],
 			'dbclnr_option_usedby' => [],
 			'dbclnr_table_usedby' => [],
-			'dbclnr_cron_job_usedby' => [],
+			'dbclnr_cron_usedby' => [],
 			'dbclnr_deep_deletions' => false,
 		];
 
