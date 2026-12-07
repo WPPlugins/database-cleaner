@@ -2,6 +2,7 @@
 
 class Meow_DBCLNR_Support
 {
+  public $core = null;
 	public $admin = null;
 	public $is_rest = false;
 	public $is_cli = false;
@@ -20,6 +21,7 @@ class Meow_DBCLNR_Support
   private $post_type_to_plugin = null;
   private $option_to_plugin = null;
   private $cron_to_plugin = null;
+  private $metadata_to_plugin = null;
 
 	public function __construct( $core ) {
     $this->core = $core;
@@ -27,6 +29,7 @@ class Meow_DBCLNR_Support
 		add_filter( 'dbclnr_check_post_type_info', array( $this, 'check_post_type_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_option_info', array( $this, 'check_option_info' ), 10, 1 );
 		add_filter( 'dbclnr_check_cron_info', array( $this, 'check_cron_info' ), 10, 1 );
+		add_filter( 'dbclnr_check_metadata_info', array( $this, 'check_metadata_info' ), 10, 1 );
 	}
 
   function load_support_db() {
@@ -68,20 +71,40 @@ class Meow_DBCLNR_Support
     return $this->cron_to_plugin;
   }
 
+  function get_metadata_to_plugin() {
+    if ( $this->metadata_to_plugin === null ) {
+      $this->load_support_db();
+      $this->metadata_to_plugin = apply_filters( 'dbclnr_metadata_to_plugin', [] );
+    }
+    return $this->metadata_to_plugin;
+  }
+
   function get_active_plugins_list() {
+
     if ( $this->active_plugins === null ) {
-      $this->active_plugins = (array)get_option( 'active_plugins', [] );
+      $this->active_plugins = wp_get_active_and_valid_plugins();
+
       foreach ( $this->active_plugins as &$plugin ) {
-        $exploded = explode( '/', $plugin );
-        $plugin = preg_replace( '/\-pro$/', '', $exploded[0] );
+        $exploded = explode( '/wp-content/plugins/', $plugin );
+        $name     = explode( '/', $exploded[1] )[0];
+
+        $plugin = preg_replace( '/\-pro$/', '', $name );
+      }
+
+      $themes = wp_get_themes();
+      foreach ( $themes as $path => $data ) {
+        $dir = explode( '/', $path );
+        $this->active_plugins[] = $dir[0];
       }
     }
+    
     return $this->active_plugins;
   }
 
   function check_support( $item_name, $support_table, $kind = 'table' ) {
     $active_plugins = $this->get_active_plugins_list();
     $status = [ 'status' => 'n/a', 'usedBy' => "" ];
+    $hasFound = false;
     if ( key_exists( $item_name, $support_table ) ) {
       $plugins = $support_table[$item_name];
       if ( $plugins === 'WP' ) {
@@ -124,7 +147,21 @@ class Meow_DBCLNR_Support
       }
     }
 
-    $status = apply_filters( "dbclnr_check_support_for_{$kind}", $status, $item_name, $active_plugins );
+    // if ( $item_name === 'edd_sl_4a863a79162200176337a215508377b7' ) {
+    //   error_log( "Let's look into item : " . $item_name );
+    // }
+
+
+    // If custom, should be returned right away
+    if ( isset( $status['custom'] ) && $status['custom'] ) {
+      return $status;
+    }
+
+    // If not found, let's look a bit more
+    if ( !$hasFound ) {
+      $status = apply_filters( "dbclnr_check_support_for_{$kind}", $status, $item_name, $active_plugins );
+    }
+
     return $status;
   }
 
@@ -147,5 +184,9 @@ class Meow_DBCLNR_Support
 
   function check_cron_info( $cron ) {
     return $this->check_support( $cron, $this->get_cron_to_plugin(), 'cron' );
+	}
+
+  function check_metadata_info( $metadata_key ) {
+    return $this->check_support( $metadata_key, $this->get_metadata_to_plugin(), 'metadata' );
 	}
 }

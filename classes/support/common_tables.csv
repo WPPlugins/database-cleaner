@@ -1,4 +1,10 @@
 #0-9
+AI Engine|mwai_logs|ai-engine
+AI Engine|mwai_logmeta|ai-engine
+AI Engine|mwai_chats|ai-engine
+AI Engine|mwai_vectors|ai-engine
+AI Engine|mwai_files|ai-engine
+AI Engine|mwai_filemeta|ai-engine
 
 #B
 
@@ -8,6 +14,9 @@ BlogVault|bv_lp_requests|blogvault-real-time-backup
 BlogVault|bv_ip_store|blogvault-real-time-backup
 
 #C
+
+#D
+Database Cleaner|dbclnr_fake_table|database-cleaner
 
 #E
 

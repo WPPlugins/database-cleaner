@@ -15,10 +15,12 @@ auto_plugin_theme_update_emails
 auto_update_core_dev
 auto_update_core_major
 auto_update_core_minor
+auto_update_plugins
 avatar_default
 avatar_rating
 blog_charset
 blog_public
+blog_upload_space
 blogdescription
 blogname
 category_base
@@ -74,6 +76,7 @@ medium_size_h
 medium_size_w
 moderation_keys
 moderation_notify
+nav_menu_options
 new_admin_email
 nonce_key
 nonce_salt
@@ -84,10 +87,12 @@ permalink_structure
 ping_sites
 posts_per_page
 posts_per_rss
+post_count
 product_cat_children
 recently_activated
 recently_edited
 recovery_keys
+recovery_mode_email_last_sent
 require_name_email
 rewrite_rules
 rss_use_excerpt
@@ -118,6 +123,7 @@ uploads_use_yearmonth_folders
 use_balanceTags
 use_smilies
 use_trackback
+user_count
 users_can_register
 widget_archives
 widget_block

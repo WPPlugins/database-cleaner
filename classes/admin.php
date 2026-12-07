@@ -1,6 +1,5 @@
 <?php
-class Meow_DBCLNR_Admin extends MeowCommon_Admin {
-
+class Meow_DBCLNR_Admin extends MeowKit_DBCLNR_Admin {
 	public $core;
 
 	public function __construct( $core ) {
@@ -10,7 +9,7 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			add_action( 'admin_menu', array( $this, 'app_menu' ) );
 
 			// Load the scripts only if they are needed by the current screen
-			$page = isset( $_GET["page"] ) ? sanitize_text_field( $_GET["page"] ) : null;
+			$page = isset( $_GET["page"] ) ? sanitize_text_field( $_GET["page"] ) : '';
 			$is_dbclnr_screen = in_array( $page, [ 'dbclnr_settings', 'dbclnr_dashboard' ] );
 			$is_meowapps_dashboard = $page === 'meowapps-main-menu';
 			if ( $is_meowapps_dashboard || $is_dbclnr_screen ) {
@@ -22,23 +21,25 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	function admin_enqueue_scripts() {
 
 		// Load the scripts
-		$physical_file = DBCLNR_PATH . '/app/index.js';
-		$cache_buster = file_exists( $physical_file ) ? filemtime( $physical_file ) : DBCLNR_VERSION;
-		wp_register_script( 'dbclnr_database_cleaner-vendor', DBCLNR_URL . 'app/vendor.js',
-			['wp-element', 'wp-i18n'], $cache_buster
-		);
-		wp_register_script( 'dbclnr_database_cleaner', DBCLNR_URL . 'app/index.js',
-			['dbclnr_database_cleaner-vendor', 'wp-i18n'], $cache_buster
-		);
-		wp_set_script_translations( 'dbclnr_database_cleaner', 'database-cleaner' );
-		wp_enqueue_script('dbclnr_database_cleaner' );
+		// Both bundles share one version, so it follows whichever changed last: a change that only
+		// touches the vendor bundle (NekoUI) would otherwise keep its old copy in the browser cache.
+		$bundles = array_filter( array( DBCLNR_PATH . '/app/index.js', DBCLNR_PATH . '/app/vendor.js' ), 'file_exists' );
+		$cache_buster = $bundles ? max( array_map( 'filemtime', $bundles ) ) : DBCLNR_VERSION;
+		wp_register_script( 'dbclnr-vendor', DBCLNR_URL . 'app/vendor.js', ['wp-element', 'wp-i18n'], $cache_buster );
+		wp_register_script( 'dbclnr', DBCLNR_URL . 'app/index.js', ['dbclnr-vendor', 'wp-i18n'], $cache_buster );
+		wp_set_script_translations( 'dbclnr', 'database-cleaner' );
+		wp_enqueue_script( 'dbclnr' );
 
-		// Load the fonts
-		wp_register_style( 'meow-neko-ui-lato-font', '//fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&display=swap');
-		wp_enqueue_style( 'meow-neko-ui-lato-font' );
+		// The MD5 of the translation file built by WP uses app/i18n.js instead of app/index.js
+		add_filter( 'load_script_translation_file', function( $file, $handle, $domain ) {
+			if ( $domain !== 'database-cleaner' ) { return $file; }
+			$file = str_replace( md5( 'app/index.js' ), md5( 'app/i18n.js' ), $file );
+			return $file;
+		}, 10, 3 );
 
 		// Localize and options
-		wp_localize_script( 'dbclnr_database_cleaner', 'dbclnr_database_cleaner', array_merge( [
+		wp_set_script_translations( 'dbclnr', 'database-cleaner' );
+		wp_localize_script( 'dbclnr', 'dbclnr', [
 			'api_url' => rest_url( 'database-cleaner/v1' ),
 			'rest_url' => rest_url(),
 			'plugin_url' => DBCLNR_URL,
@@ -46,7 +47,10 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 			'db_prefix' => $this->core->prefix,
 			'domain' => DBCLNR_DOMAIN,
 			'is_pro' => class_exists( 'MeowPro_DBCLNR_Core' ),
+			// Installed vs latest version for the header line (common/premium/renewal.php).
+			'version_info' => apply_filters( DBCLNR_PREFIX . '_meowapps_version_info', null ),
 			'is_registered' => !!$this->is_registered(),
+			'has_mcp' => $this->has_mcp(),
 			'rest_nonce' => wp_create_nonce( 'wp_rest' ),
 			'core' => [
 				'posts' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$POSTS ),
@@ -56,13 +60,21 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 				'transients' => $this->core->add_clean_style_data( Meow_DBCLNR_Items::$TRANSIENTS ),
 			],
 			'core_count' => [
-				'posts' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS ),
-				'posts_metadata' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS_METADATA ),
-				'users' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$USERS ),
-				'comments' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$COMMENTS ),
-				'transients' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$TRANSIENTS ),
-			]
-		], $this->get_all_options() ) );
+				'posts' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS, true ),
+				'posts_metadata' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$POSTS_METADATA, true),
+				'users' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$USERS, true ),
+				'comments' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$COMMENTS, true ),
+				'transients' => $this->core->get_core_entry_counts( Meow_DBCLNR_Items::$TRANSIENTS, true ),
+			],
+			'options' => $this->core->get_all_options(),
+			'metadata_tables' => $this->core->get_metadata_tables(),
+		] );
+	}
+
+	// Runtime only, so it is never persisted with the options.
+	function has_mcp() {
+		global $mwai;
+		return !empty( $mwai ) && method_exists( $mwai, 'hasMCP' ) && $mwai->hasMCP();
 	}
 
 	function is_registered() {
@@ -76,101 +88,6 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function admin_settings() {
 		echo wp_kses_post( '<div id="dbclnr-admin-settings"></div>' );
-	}
-
-	function list_options() {
-
-		$options = [
-			'dbclnr_aga_threshold' => '7 days',
-			'dbclnr_custom_queries' => [],
-			'dbclnr_bulk_batch_size' => 100,
-			'dbclnr_options_limit' => 10,
-			'dbclnr_cron_jobs_limit' => 10,
-			'dbclnr_db_sizes' => [],
-			'dbclnr_db_sizes_limit' => 10,
-			'dbclnr_list_post_types_limit' => 10,
-			'dbclnr_post_type_usedby' => [],
-			'dbclnr_option_usedby' => [],
-			'dbclnr_table_usedby' => [],
-			'dbclnr_cron_usedby' => [],
-			'dbclnr_deep_deletions' => false,
-		];
-
-		// Clean Style Options for All Items
-		$all_items = [
-			Meow_DBCLNR_Items::$POSTS,
-			Meow_DBCLNR_Items::$POSTS_METADATA,
-			Meow_DBCLNR_Items::$USERS,
-			Meow_DBCLNR_Items::$COMMENTS,
-			Meow_DBCLNR_Items::$TRANSIENTS
-		];
-		foreach ( $all_items as $grouped_items ) {
-			foreach ( $grouped_items as $item ) {
-				$options['dbclnr_' . $item['item'] . '_clean_style'] = $item['clean_style'];
-			}
-		}
-
-		// Clean Style Options for Post Types
-		$list_post_types = $this->core->get_post_types();
-		foreach ( $list_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'manual';
-		}
-		foreach ( Meow_DBCLNR_Support::$core_post_types as $post_type ) {
-			$options['dbclnr_list_post_types_' . $post_type . '_clean_style'] = 'never';
-		}
-
-		// Set Db sizes default value
-		if ( !count( $options['dbclnr_db_sizes'] ) ) {
-			$this->update_db_sizes( $this->get_total_db_sizes() );
-		}
-
-		return $options;
-	}
-
-	function get_bulk_delete_threshold() {
-		$key = 'dbclnr_bulk_batch_size';
-		$options = $this->list_options();
-		return get_option( $key, $options[$key] );
-	}
-
-	function get_all_options() {
-		$options = $this->list_options();
-		$current_options = array();
-		foreach ( $options as $option => $default ) {
-			$current_options[$option] = get_option( $option, $default );
-		}
-		return $current_options;
-	}
-
-	function get_db_sizes() {
-		global $wpdb;
-		$results = $wpdb->get_results( $wpdb->prepare( "
-			SELECT TABLE_NAME 'table', ROUND(((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024), 2) 'size'
-			FROM information_schema.TABLES
-			WHERE table_schema = %s
-			ORDER BY size DESC
-			",
-			DB_NAME
-		), ARRAY_A );
-
-		$total = 0;
-		foreach ( $results as $item ) {
-			$total += $item['size'];
-		}
-		foreach ( $results as &$item ) {
-			$item['percent'] = floor( ( $item['size'] * 100 / $total ) * 100 ) / 100;
-		}
-		return $results;
-	}
-
-	function get_total_db_sizes() {
-		$db_sizes = $this->get_db_sizes();
-		$total = 0.0;
-		foreach ( $db_sizes as $item ) {
-			$total += $item['size'];
-		}
-		$total_size = round($total * 100) / 100;
-		return $total_size;
 	}
 
 	function get_db_tables() {
@@ -200,15 +117,13 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 	}
 
 	function get_option_value( $option_name ) {
-		//return [ json_encode( get_option( $option_name ) ) ];
-		return [ [ 'option_value' => json_encode( get_option( $option_name ) ) ] ];
-		// global $wpdb;
-		// $result = $wpdb->get_results( $wpdb->prepare( "
-		// 		SELECT option_value
-		// 		FROM $wpdb->options
-		// 		WHERE option_name = %s
-		// 	", $option_name ) );
-		// return $result;
+		global $wpdb;
+		$result = $wpdb->get_results( $wpdb->prepare( "
+				SELECT option_value
+				FROM $wpdb->options
+				WHERE option_name = %s
+			", $option_name ) );
+		return $result;
 	}
 
 	function delete_options( $option_names ) {
@@ -238,6 +153,251 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
+	function get_metadata( $table, $ids = null, $order_by = 'meta_value_length', $order = 'desc',
+		$skip = 0, $limit = 0, $search_list = '', $sizes = [], $postIdList = []
+	) {
+		global $wpdb;
+		switch ($table) {
+			case $wpdb->postmeta:
+				return $this->get_postmeta( $ids, $order_by, $order, $skip, $limit, $search_list, $sizes, $postIdList );
+			case $wpdb->usermeta:
+				return $this->get_usermeta( $ids, $order_by, $order, $skip, $limit, $search_list, $sizes, $postIdList );
+		}
+		throw new Error("Invalid table specified");
+	}
+
+	function get_metadata_count( $table, $ids = null, $search_list = '', $sizes = [], $postIdList = [] ) {
+		global $wpdb;
+		switch ($table) {
+			case $wpdb->postmeta:
+				return $this->get_postmeta_count( $ids, $search_list, $sizes, $postIdList );
+			case $wpdb->usermeta:
+				return $this->get_usermeta_count( $ids, $search_list, $sizes, $postIdList );
+		}
+		throw new Error("Invalid table specified");
+	}
+
+	function get_postmeta( $ids, $order_by, $order, $skip, $limit, $search_list, $sizes, $postIdList = [] ) {
+		global $wpdb;
+
+		$where_clause = $this->get_metadata_where_clause( $wpdb->postmeta, $ids, $search_list, $sizes, $postIdList );
+		$order_clause = $this->get_metadata_order_clause( $order_by, $order );
+		$limit_clause = $this->get_metadata_limit_clause( $skip, $limit );
+
+		$result = $wpdb->get_results( "
+			SELECT meta_id AS id, post_id, meta_key, length(meta_value) AS meta_value_length, LEFT(meta_value, 15) AS meta_value_preview
+			FROM $wpdb->postmeta
+			$where_clause
+			$order_clause
+			$limit_clause
+			", ARRAY_A );
+
+		return $result;
+	}
+
+	function get_postmeta_count( $ids, $search_list, $sizes, $postIdList = [] ) {
+		global $wpdb;
+
+		$where_clause = $this->get_metadata_where_clause( $wpdb->postmeta, $ids, $search_list, $sizes, $postIdList );
+
+		$result = (int)$wpdb->get_var( "
+			SELECT COUNT(meta_id)
+			FROM $wpdb->postmeta
+			$where_clause
+			" );
+
+		return $result;
+	}
+
+	function get_usermeta( $ids, $order_by, $order, $skip, $limit, $search_list, $sizes ) {
+		global $wpdb;
+
+		$where_clause = $this->get_metadata_where_clause( $wpdb->usermeta, $ids, $search_list, $sizes );
+		$order_clause = $this->get_metadata_order_clause( $order_by, $order );
+		$limit_clause = $this->get_metadata_limit_clause( $skip, $limit );
+
+		$result = $wpdb->get_results( "
+			SELECT umeta_id AS id, user_id, meta_key, length(meta_value) AS meta_value_length, LEFT(meta_value, 30) AS meta_value_preview
+			FROM $wpdb->usermeta
+			$where_clause
+			$order_clause
+			$limit_clause
+			", ARRAY_A );
+
+		return $result;
+	}
+
+	function get_usermeta_count( $ids, $search_list, $sizes, $postIdList = [] ) {
+		global $wpdb;
+
+		$where_clause = $this->get_metadata_where_clause( $wpdb->usermeta, $ids, $search_list, $sizes, $postIdList);
+
+		$result = (int)$wpdb->get_var( "
+			SELECT COUNT(umeta_id)
+			FROM $wpdb->usermeta
+			$where_clause
+			" );
+
+		return $result;
+	}
+
+	function get_metadata_order_clause( $order_by, $order ) {
+		$order_clause = 'ORDER BY ';
+		$order_column = 'meta_value_length';
+		$order = $order === 'asc' ? 'ASC' : 'DESC';
+		switch ($order_by) {
+			case 'postId':
+				$order_column = 'post_id';
+				break;
+
+			case 'userId':
+				$order_column = 'user_id';
+				break;
+
+			case 'name':
+				$order_column = 'meta_key';
+				break;
+
+			case 'usedBy':
+				// nothing to do. "usedBy" sort is done in client side.
+				break;
+
+			case 'size':
+				$order_column = 'meta_value_length';
+				break;
+		}
+		return $order_clause . $order_column . ' ' . $order;
+	}
+
+	function get_metadata_limit_clause( $skip, $limit ) {
+		global $wpdb;
+		$limit_clause = '';
+		if ( !empty($limit) ) {
+			$limit_clause = $wpdb->prepare( "LIMIT %d, %d", $skip, $limit );
+		}
+		return $limit_clause;
+	}
+
+	function get_metadata_where_clause( $table, $ids, $search_list, $sizes, $postIdList = [] ) {
+		global $wpdb;
+		$where_clause = 'WHERE 1=1 ';
+		if ( !empty($ids) ) {
+			switch ($table) {
+				case $wpdb->postmeta:
+					$meta_id_column = 'meta_id';
+					break;
+
+				case $wpdb->usermeta:
+					$meta_id_column = 'umeta_id';
+					break;
+			}
+			$placeholder = array_fill( 0, count( $ids ), '%s' );
+			$placeholder = implode( ', ', $placeholder );
+			$where_clause .= $wpdb->prepare( "AND $meta_id_column IN ($placeholder)", $ids );
+		}
+		if ( !empty($search_list) ) {
+			$search_where = [];
+			foreach ( $search_list as $search ) {
+				$search_where[] = $wpdb->prepare( "meta_key LIKE %s", '%' . $search . '%' );
+			}
+			$search_where_clause = implode( ' AND ', $search_where );
+			$where_clause .= "AND ($search_where_clause)";
+		}
+		if ( !empty( $postIdList )  ) {
+			$post_id_where = [];
+			foreach ( $postIdList as $postId ) {
+				$post_id_where[] = $wpdb->prepare( "post_id = %d", (int)$postId );
+			}
+			$post_id_where_clause = implode( ' OR ', $post_id_where );
+			$where_clause .= "AND ($post_id_where_clause)";
+		}
+		if ( count( $sizes ) > 0 ) {
+			$size_where = [];
+			foreach ( $sizes as $size ) {
+				$size_where[] = $wpdb->prepare( "LENGTH(meta_value) >= %d", (int)$size );
+			}
+			$size_where_clause = implode( ' OR ', $size_where );
+			$where_clause .= "AND ($size_where_clause)";
+		}
+		return $where_clause;
+	}
+
+	function get_metadata_value( $table, $id ) {
+		$postmeta_table = $this->core->prefix . 'postmeta';
+		$usermeta_table = $this->core->prefix . 'usermeta';
+		switch ( $table ) {
+			case $postmeta_table:
+				return $this->get_postmeta_value( $id );
+			case $usermeta_table:
+				return $this->get_usermeta_value( $id );
+		}
+		throw new Error( "Invalid table specified" );
+	}
+
+	function get_postmeta_value( $id ) {
+		global $wpdb;
+		$result = $wpdb->get_results( $wpdb->prepare( "
+				SELECT meta_value
+				FROM $wpdb->postmeta
+				WHERE meta_id = %d
+			", $id ) );
+		return $result;
+	}
+
+	function get_usermeta_value( $id ) {
+		global $wpdb;
+		$result = $wpdb->get_results( $wpdb->prepare( "
+				SELECT meta_value
+				FROM $wpdb->usermeta
+				WHERE umeta_id = %d
+			", $id ) );
+		return $result;
+	}
+
+	function delete_metadata( $table, $ids ) {
+		global $wpdb;
+
+		switch ( $table ) {
+			case $wpdb->postmeta:
+				return $this->delete_postmeta( $ids );
+			case $wpdb->usermeta:
+				return $this->delete_usermeta( $ids );
+		}
+
+		throw new Error( "Invalid table specified: $table" );
+	}
+
+	function delete_postmeta( $ids ) {
+		global $wpdb;
+		$placeholder = array_fill( 0, count( $ids ), '%s' );
+		$placeholder = implode( ', ', $placeholder );
+		$result = $wpdb->query( $wpdb->prepare( "
+			DELETE t
+			FROM $wpdb->postmeta t
+			WHERE meta_id IN ($placeholder)
+		", $ids ) );
+
+		if ($result === false) {
+			throw new Error("Failed to delete the post metadata :" . $wpdb->last_error);
+		}
+		return $result;
+	}
+	function delete_usermeta( $ids ) {
+		global $wpdb;
+		$placeholder = array_fill( 0, count( $ids ), '%s' );
+		$placeholder = implode( ', ', $placeholder );
+		$result = $wpdb->query( $wpdb->prepare( "
+			DELETE t
+			FROM $wpdb->usermeta t
+			WHERE umeta_id IN ($placeholder)
+		", $ids ) );
+
+		if ($result === false) {
+			throw new Error("Failed to delete the user metadata :" . $wpdb->last_error);
+		}
+		return $result;
+	}
+
 	function delete_crons( $crons ) {
 		foreach ( $crons as $cron ) {
 			$result = $this->core->remove_cron_entry( $cron['name'], $cron['args'] );
@@ -250,6 +410,11 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function delete_table( $table_name ) {
 		global $wpdb;
+		// Last line of defense for every caller (REST and MCP): a name like x`,`wp_posts
+		// once dropped wp_posts through the backticks (Wordfence CVE-2025-8574).
+		if ( !$this->is_existing_table( $table_name ) || $this->is_protected_table( $table_name ) ) {
+			return false;
+		}
 		$result = $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`;" );
 		if ($result === false) {
 			error_log('PHP Exception: ' . $wpdb->last_error);
@@ -266,9 +431,17 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return $result;
 	}
 
+	function repair_table( $table_name ) {
+		global $wpdb;
+		$result = $wpdb->query( "REPAIR TABLE `{$table_name}`;" );
+		if ($result === false) {
+			error_log('PHP Exception: ' . $wpdb->last_error);
+		}
+		return $result;
+	}
+
 	function valid_item_operation( $item, $is_auto_clean = false ) {
-		$all_options = $this->get_all_options();
-		$clean_style = $all_options['dbclnr_' . $item . '_clean_style'];
+		$clean_style = $this->core->get_option( $item . '_clean_style' );
 		if ( $clean_style === 'never' ) {
 			return false;
 		}
@@ -285,11 +458,48 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 
 	function valid_table_name( $table_name ) {
 		$tables = array_column( $this->get_db_tables(), 'table' );
-		return in_array( $this->core->prefix . $table_name, $tables, true );
+		return in_array( $table_name, $tables, true );
+	}
+
+	// An exact, existing table name made of identifier characters only (no backticks or commas).
+	function is_existing_table( $table_name ) {
+		global $wpdb;
+		if ( !is_string( $table_name ) || !preg_match( '/^[A-Za-z0-9_$-]+$/', $table_name ) ) {
+			return false;
+		}
+		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) === $table_name;
+	}
+
+	// Core tables of every site of a network, in any case (some hosts ignore it), plus,
+	// for site admins on a network, any table that isn't their own site's.
+	function is_protected_table( $table_name ) {
+		global $wpdb;
+		$core = Meow_DBCLNR_Support::$core_tables;
+		if ( is_multisite() ) {
+			$core = array_merge( $core, [ 'blogs', 'blogmeta', 'site', 'sitemeta', 'signups', 'registration_log' ] );
+		}
+		$names = implode( '|', array_map( function ( $name ) { return preg_quote( $name, '/' ); }, $core ) );
+		$base = preg_quote( $wpdb->base_prefix, '/' );
+		if ( preg_match( '/^' . $base . '(\d+_)?(' . $names . ')$/i', $table_name ) ) {
+			return true;
+		}
+		if ( is_multisite() && !is_super_admin() ) {
+			$other_site = preg_match( '/^' . $base . '(\d+)_/i', $table_name, $match ) && (int)$match[1] !== get_current_blog_id();
+			if ( $other_site || stripos( $table_name, $wpdb->prefix ) !== 0 ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	function valid_deletable_table_name( $table_name ) {
-		$data = apply_filters( 'dbclnr_check_table_info', $this->core->prefix . $table_name, null );
+		if ( !$this->is_existing_table( $table_name ) || $this->is_protected_table( $table_name ) ) {
+			return false;
+		}
+		// The name arrives already prefixed, and check_table_info() strips the prefix
+		// itself. Prepending it here made the lookup miss every core table, so this
+		// returned true for wp_posts and the likes.
+		$data = apply_filters( 'dbclnr_check_table_info', $table_name, null );
 		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
@@ -303,33 +513,13 @@ class Meow_DBCLNR_Admin extends MeowCommon_Admin {
 		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
-	function update_db_sizes( $db_sizes ) {
-		$option_db_sizes = get_option( 'dbclnr_db_sizes', [] );
-		$new_data = [ 'date' => date_i18n("Y-m-d H:i:s"), 'size' => $db_sizes ];
-		if ( !count( $option_db_sizes ) ) {
-			update_option( 'dbclnr_db_sizes', [ $new_data ] );
-			return;
-		}
-		$last = $option_db_sizes[ count( $option_db_sizes ) - 1 ];
-		if ( $last['size'] === $db_sizes ) {
-			$i = count( $option_db_sizes ) - 1;
-			$option_db_sizes[ $i ] = $new_data;
-		} else {
-			array_push( $option_db_sizes, $new_data );
-		}
-
-		if ( count( $option_db_sizes ) > 50 ) {
-			array_shift( $option_db_sizes );
-		}
-		update_option( 'dbclnr_db_sizes', $option_db_sizes );
+	function valid_deletable_metadata( $metadata_key ) {
+		$data = apply_filters( 'dbclnr_check_metadata_info', $metadata_key, null );
+		return strtolower($data['usedBy']) !== 'wordpress';
 	}
 
-	function get_previous_db_size() {
-		$option_db_sizes = get_option( 'dbclnr_db_sizes', [] );
-		if ( !count( $option_db_sizes ) || count( $option_db_sizes ) < 2 ) {
-			return null;
-		}
-		return $option_db_sizes[ count( $option_db_sizes ) - 2 ]['size'];
+	function valid_metadata_table( $table ) {
+		return $table && in_array( $table, $this->core->get_metadata_tables(), true );
 	}
 }
 
